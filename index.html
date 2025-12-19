@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telegram Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <h2>✅ Mini App Ready</h2>
+
+  <script>
+    Telegram.WebApp.ready();
+    // این قسمت برای تست و نمایش نام کاربر در Mini App است.
+    // اگر کاربر در تلگرام وارد شده باشد، نام او نمایش داده می‌شود.
+    if (Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.user) {
+      const user = Telegram.WebApp.initDataUnsafe.user;
+      document.body.innerHTML += `<p>Hello, ${user.first_name}!</p>`;
+    }
+  </script>
+  <button onclick="Telegram.WebApp.close()">Close App</button>
+</body>
+</html>
