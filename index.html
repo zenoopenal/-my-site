@@ -1,107 +1,206 @@
 <!DOCTYPE html>
-<html lang="fa">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ZENO Mini App</title>
 
 <style>
-*{box-sizing:border-box;font-family:tahoma;direction:rtl}
+*{box-sizing:border-box;font-family:Arial}
 body{
-  margin:0;
-  min-height:100vh;
-  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  color:#fff
+margin:0;min-height:100vh;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+display:flex;justify-content:center;align-items:center;color:#fff
 }
 .glass{
-  width:90%;
-  max-width:420px;
-  padding:25px;
-  border-radius:20px;
-  background:rgba(255,255,255,.15);
-  backdrop-filter:blur(14px);
-  box-shadow:0 8px 30px rgba(0,0,0,.4)
-}
-h1{text-align:center;margin:0}
-p{text-align:center;opacity:.8}
-.card{
-  margin-top:15px;
-  padding:15px;
-  border-radius:15px;
-  background:rgba(255,255,255,.12)
-}
-button{
-  width:100%;
-  padding:12px;
-  margin-top:10px;
-  border:none;
-  border-radius:12px;
-  background:#00c6ff;
-  font-weight:bold;
-  cursor:pointer
-}
-input{
-  width:100%;
-  padding:10px;
-  border-radius:10px;
-  border:none;
-  margin-top:8px
+width:95%;max-width:440px;
+padding:22px;border-radius:22px;
+background:rgba(255,255,255,.15);
+backdrop-filter:blur(16px);
+box-shadow:0 10px 35px rgba(0,0,0,.45)
 }
 .hidden{display:none}
+h1{text-align:center;margin:0}
+p{text-align:center;opacity:.8}
+button{
+width:100%;padding:12px;margin-top:8px;
+border-radius:12px;border:none;
+background:#00c6ff;font-weight:bold;color:#000
+}
+select,input{
+width:100%;padding:10px;
+border-radius:10px;border:none;margin-top:8px
+}
+.section{
+margin-top:14px;padding:14px;
+border-radius:16px;background:rgba(255,255,255,.12)
+}
+a{color:#00eaff;text-decoration:none;font-size:13px}
+.small{font-size:12px;opacity:.75}
 </style>
 </head>
 
 <body>
 <div class="glass">
-  <h1>ZENO</h1>
-  <p>Mini App رسمی</p>
 
-  <div class="card">
-    💰 موجودی
-    <div id="balance">0 SAT</div>
-  </div>
+<!-- LANGUAGE SCREEN -->
+<div id="langScreen">
+<h1>ZENO</h1>
+<p>Select Language</p>
+<select id="langSelect"></select>
+<button onclick="confirmLang()">Continue</button>
+</div>
 
-  <div class="card">
-    ⛏ ماینینگ
-    <button disabled>غیرفعال</button>
-  </div>
+<!-- APP -->
+<div id="app" class="hidden">
+<h1>ZENO</h1>
+<p id="subtitle">Official Mini App</p>
 
-  <div class="card">
-    👥 لینک دعوت
-    <input id="ref" readonly>
-    <button onclick="copy()">کپی</button>
-  </div>
+<div class="section">
+💰 <span id="t_balance"></span>
+<div id="balance">0 SAT</div>
+</div>
 
-  <div class="card hidden" id="admin">
-    🔐 پنل ادمین
-    <pre id="data"></pre>
-  </div>
+<div class="section">
+⛏ <span id="t_mining"></span>
+<div class="small">Max 5 SAT / Reset 3 Days</div>
+<button onclick="mine()" id="t_start">Start</button>
+<div id="mineMsg"></div>
+</div>
+
+<div class="section">
+🎮 <span id="t_game"></span>
+<div class="small">Guess 1-3 → +1 SAT</div>
+<input id="guess" type="number" min="1" max="3">
+<button onclick="play()" id="t_play">Play</button>
+<div id="gameMsg"></div>
+</div>
+
+<div class="section">
+👥 <span id="t_ref"></span>
+<input id="ref" readonly>
+<button onclick="copy()" id="t_copy">Copy</button>
+</div>
+
+<div class="section">
+💼 Wallet
+<input placeholder="BTC / LN Address">
+<button disabled>Withdraw (Soon)</button>
+</div>
+
+<div class="section">
+🌐 About<br>
+<a href="https://x.com/ZenoOpenal">Twitter / X</a><br>
+<a href="https://t.me/ZENO_Core">Telegram Channel</a><br>
+<a href="https://www.instagram.com/zenopr0_core?igsh=bnMyMzVvOXdwaGhu">Instagram</a><br>
+<a href="https://t.me/ZenoAIHelperBot">Telegram Bot</a><br>
+<a href="https://youtube.com/@zenocore-pro?si=FuHIYHxj50skzTf1">YouTube</a><br>
+📧 zeno.openal@gamil.com
+</div>
+
+<div id="admin" class="section hidden">
+🔐 Admin Panel
+<pre id="adminData"></pre>
+</div>
+
+</div>
 </div>
 
 <script>
+const tg=window.Telegram?.WebApp;
 const ADMIN_ID="123456";
-const MAX=5;
 
-const user={
- id:Math.floor(Math.random()*999999),
- balance:Math.floor(Math.random()*MAX)
+/* ===== LANGUAGES ===== */
+const LANGS={
+en:{
+balance:"Balance",mining:"Mining",game:"Game",
+ref:"Referral link",copy:"Copy",start:"Start",play:"Play",
+subtitle:"Official Mini App"
+},
+fa:{
+balance:"موجودی",mining:"ماینینگ",game:"بازی",
+ref:"لینک دعوت",copy:"کپی",start:"شروع",play:"بازی",
+subtitle:"مینی اپ رسمی"
+}
 };
 
-balance.innerText=user.balance+" SAT";
-ref.value="https://t.me/ZENO_BOT?start="+user.id;
+/* ===== DATA ===== */
+let data=JSON.parse(localStorage.getItem("zeno"))||{
+lang:null,balance:0,lastMine:0
+};
 
-function copy(){
- navigator.clipboard.writeText(ref.value);
- alert("کپی شد");
+function save(){localStorage.setItem("zeno",JSON.stringify(data));}
+
+/* ===== LANGUAGE SYSTEM ===== */
+function detectDefaultLang(){
+return tg?.initDataUnsafe?.user?.language_code||"en";
 }
 
-const tg=window.Telegram?.WebApp;
-if(tg && tg.initDataUnsafe?.user?.id==ADMIN_ID){
- admin.classList.remove("hidden");
- data.innerText=JSON.stringify(user,null,2);
+function buildLangList(){
+const select=document.getElementById("langSelect");
+select.innerHTML="";
+Object.keys(LANGS).forEach(l=>{
+const o=document.createElement("option");
+o.value=l;o.text=l.toUpperCase();
+select.appendChild(o);
+});
+select.value=data.lang||detectDefaultLang() in LANGS
+?detectDefaultLang():"en";
+}
+
+function confirmLang(){
+data.lang=document.getElementById("langSelect").value;
+save();applyLang();langScreen.classList.add("hidden");
+app.classList.remove("hidden");
+}
+
+function applyLang(){
+const t=LANGS[data.lang]||LANGS.en;
+document.documentElement.lang=data.lang;
+subtitle.innerText=t.subtitle;
+t_balance.innerText=t.balance;
+t_mining.innerText=t.mining;
+t_game.innerText=t.game;
+t_ref.innerText=t.ref;
+t_copy.innerText=t.copy;
+t_start.innerText=t.start;
+t_play.innerText=t.play;
+}
+
+/* ===== LOGIC ===== */
+function update(){
+balance.innerText=data.balance+" SAT";
+ref.value="https://t.me/ZenoAIHelperBot?start="+
+(tg?.initDataUnsafe?.user?.id||"guest");
+}
+
+function mine(){
+const now=Date.now();
+if(data.balance>=5 && now-data.lastMine<3*864e5){
+mineMsg.innerText="Limit reached";return;
+}
+if(data.balance<5){
+data.balance++;data.lastMine=now;save();update();
+mineMsg.innerText="+1 SAT";
+}
+}
+
+function play(){
+const g=+guess.value;
+const r=Math.floor(Math.random()*3)+1;
+if(g===r){data.balance++;save();update();gameMsg.innerText="+1 SAT";}
+else gameMsg.innerText="Lost ("+r+")";
+}
+
+function copy(){navigator.clipboard.writeText(ref.value);}
+
+/* ===== INIT ===== */
+buildLangList();
+if(data.lang){confirmLang();}
+update();
+if(tg&&tg.initDataUnsafe?.user?.id==ADMIN_ID){
+admin.classList.remove("hidden");
+adminData.innerText=JSON.stringify(data,null,2);
 }
 if(tg)tg.ready();
 </script>
