@@ -1,76 +1,109 @@
-(از `<!DOCTYPE html>` تا `</html>`)
-2. **کامل کپی کن**
-3. **داخل همین `index.html` پیست کن**
-4. بزن **Commit changes**
-5. تموم ✅
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZENO Mini App</title>
 
-نه:
-- split
-- نه مرحله‌ای
-- نه فایل دیگه
-- نه npm
-- نه node
+<style>
+*{box-sizing:border-box;font-family:tahoma;direction:rtl}
+body{
+  margin:0;
+  min-height:100vh;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:#fff
+}
+.glass{
+  width:90%;
+  max-width:420px;
+  padding:25px;
+  border-radius:20px;
+  background:rgba(255,255,255,.15);
+  backdrop-filter:blur(14px);
+  box-shadow:0 8px 30px rgba(0,0,0,.4)
+}
+h1{text-align:center;margin:0}
+p{text-align:center;opacity:.8}
+.card{
+  margin-top:15px;
+  padding:15px;
+  border-radius:15px;
+  background:rgba(255,255,255,.12)
+}
+button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:12px;
+  background:#00c6ff;
+  font-weight:bold;
+  cursor:pointer
+}
+input{
+  width:100%;
+  padding:10px;
+  border-radius:10px;
+  border:none;
+  margin-top:8px
+}
+.hidden{display:none}
+</style>
+</head>
 
----
+<body>
+<div class="glass">
+  <h1>ZENO</h1>
+  <p>Mini App رسمی</p>
 
-## ❓ این «یک کد» دقیقاً چی داره؟
+  <div class="card">
+    💰 موجودی
+    <div id="balance">0 SAT</div>
+  </div>
 
-در همین **یک فایل**:
+  <div class="card">
+    ⛏ ماینینگ
+    <button disabled>غیرفعال</button>
+  </div>
 
-- ✅ UI شیشه‌ای (Glassmorphism)
-- ✅ Mini App تلگرام
-- ✅ موجودی (SAT)
-- ✅ ماینینگ غیرفعال (طبق قانون)
-- ✅ سقف ۵ SAT
-- ✅ لینک دعوت
-- ✅ پنل ادمین مخفی
-- ✅ سازگار با GitHub Pages (HTTPS)
-- ✅ آماده اتصال به Bot Gate
+  <div class="card">
+    👥 لینک دعوت
+    <input id="ref" readonly>
+    <button onclick="copy()">کپی</button>
+  </div>
 
-یعنی دقیقاً همونی که گفتی:
-> «همه رو باهم انجام بده»
+  <div class="card hidden" id="admin">
+    🔐 پنل ادمین
+    <pre id="data"></pre>
+  </div>
+</div>
 
----
+<script>
+const ADMIN_ID="123456";
+const MAX=5;
 
-## ✅ بعد از Commit چه میشه؟
+const user={
+ id:Math.floor(Math.random()*999999),
+ balance:Math.floor(Math.random()*MAX)
+};
 
-اگر GitHub Pages فعاله:
-```
-https://USERNAME.github.io/-my-site/
-```
+balance.innerText=user.balance+" SAT";
+ref.value="https://t.me/ZENO_BOT?start="+user.id;
 
-این لینک:
-- باز میشه
-- خالی نیست
-- UI رو نشون میده
-- Mini App آماده‌ست
+function copy(){
+ navigator.clipboard.writeText(ref.value);
+ alert("کپی شد");
+}
 
----
-
-## 🔴 فقط یک نکته مهم (شفاف بگم)
-تلگرام Mini App:
-- **منطق واقعی (دیتابیس، ماینینگ، والت)**  
-  ❌ داخل HTML نمی‌مونه  
-  ✅ بعداً به API وصل میشه
-
-ولی برای:
-- تست
-- Gate Bot
-- UI
-- تأیید کارکرد
-
-✅ این فایل **کافیه**
-
----
-
-اگر خواستی قدم بعدی:
-- 🔗 وصل کنیم به دکمه ربات
-- 🧠 API واقعی اضافه کنیم
-- 💸 Mining واقعی
-- 🔐 ادمین کامل
-
-فقط بگو:
-> «بعدش چی؟»
-
-ولی الان ✅  
-**همین یک کد = کل کار**
+const tg=window.Telegram?.WebApp;
+if(tg && tg.initDataUnsafe?.user?.id==ADMIN_ID){
+ admin.classList.remove("hidden");
+ data.innerText=JSON.stringify(user,null,2);
+}
+if(tg)tg.ready();
+</script>
+</body>
+</html>
