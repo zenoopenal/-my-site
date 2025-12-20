@@ -3,365 +3,261 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ZENO | AI Mining</title>
+    <title>ZENO.CORE</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Poppins:wght@300;500&display=swap" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap');
-
         :root {
-            --primary: #6c5ce7;
-            --secondary: #a29bfe;
-            --accent: #00cec9;
-            --glass-bg: rgba(255, 255, 255, 0.65);
-            --glass-border: rgba(255, 255, 255, 0.8);
-            --text-dark: #2d3436;
-            --text-light: #636e72;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --text-primary: #333;
+            --accent-color: #6C5DD3; /* رنگ بنفش خاص تلگرام/کریپتو */
         }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
         body {
-            font-family: 'Outfit', sans-serif;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            background-image: url('https://img.freepik.com/free-vector/gradient-grainy-gradient-texture-wallpaper_23-2148974619.jpg'); /* Soft purple gradient placeholder */
-            background-size: cover;
+            margin: 0;
+            background: #000;
+            font-family: 'Poppins', sans-serif;
             height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
             overflow: hidden;
-            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        /* --- LOCK SCREEN (CHANNEL JOIN) --- */
-        #lock-screen {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(255,255,255,0.95); z-index: 9999;
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            text-align: center; padding: 30px;
-            backdrop-filter: blur(20px);
+        /* --- 1. INTRO LAYER (WARP SPEED) --- */
+        #intro-layer {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease;
         }
 
-        /* --- MAIN GLASS PANEL --- */
-        .app-container {
+        #warp-canvas {
+            position: absolute;
+            top: 0; left: 0;
             width: 100%; height: 100%;
-            display: flex; flex-direction: column;
-            padding: 20px;
-            position: relative;
         }
 
-        .glass-card {
+        /* دکمه نامرئی برای شروع (چون مرورگر اجازه پخش خودکار صدا نمیدهد) */
+        #start-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 100;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .tap-hint {
+            color: rgba(255,255,255,0.5);
+            font-size: 12px;
+            letter-spacing: 2px;
+            margin-top: 200px;
+            animation: pulse 1.5s infinite;
+            text-transform: uppercase;
+        }
+        
+        @keyframes pulse { 0% { opacity: 0.3; } 50% { opacity: 1; } 100% { opacity: 0.3; } }
+
+        .intro-logo {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 4rem;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(255,255,255,0.8);
+            z-index: 10;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 1s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        /* --- 2. MAIN APP (GLASSMORPHISM) --- */
+        #app-layer {
+            position: absolute;
+            width: 100%; height: 100%;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); /* پس زمینه تمیز و روشن */
+        }
+
+        /* افکت نویز ریز برای حس کاغذ/مات بودن */
+        #app-layer::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .glass-panel {
+            width: 90%;
+            max-width: 380px;
+            height: 80vh; /* ارتفاع بلند برای لیست */
             background: var(--glass-bg);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             border: 1px solid var(--glass-border);
             border-radius: 30px;
-            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
-            padding: 20px;
-            flex: 1;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
             display: flex;
             flex-direction: column;
-            align-items: center;
-            overflow-y: auto;
-        }
-
-        /* --- HEADER --- */
-        .header { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .brand { display: flex; align-items: center; gap: 10px; }
-        .logo-text { font-size: 24px; font-weight: 700; color: var(--primary); letter-spacing: -1px; }
-        
-        .lang-btn {
-            background: #fff; padding: 6px 14px; border-radius: 20px;
-            font-size: 12px; font-weight: 700; color: var(--primary);
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05); cursor: pointer;
-        }
-
-        /* --- BALANCE --- */
-        .balance-box { text-align: center; margin-bottom: 30px; }
-        .balance-title { font-size: 14px; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; }
-        .balance-value { font-size: 48px; font-weight: 700; color: var(--text-dark); line-height: 1.1; }
-        .currency { font-size: 18px; color: var(--primary); vertical-align: top; margin-left: 5px; }
-
-        /* --- MINING GRAPHIC (RIG) --- */
-        .mining-visual {
-            width: 160px; height: 160px;
-            margin: 0 auto 30px;
+            padding: 30px 20px;
+            box-sizing: border-box;
             position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        
-        /* The Chips/Extraction Visual */
-        .rig-circle {
-            width: 100%; height: 100%; border-radius: 50%;
-            border: 8px solid rgba(108, 92, 231, 0.1);
-            position: absolute;
-        }
-        .rig-spinner {
-            width: 100%; height: 100%; border-radius: 50%;
-            border: 8px solid transparent;
-            border-top-color: var(--primary);
-            position: absolute;
-            animation: spin 3s linear infinite;
-            display: none; /* Hidden until active */
-        }
-        .chip-icon {
-            font-size: 50px; color: #dfe6e9;
-            transition: 0.3s;
-        }
-        
-        .mining-visual.active .chip-icon { color: var(--primary); transform: scale(1.1); filter: drop-shadow(0 0 10px rgba(108, 92, 231, 0.5)); }
-        .mining-visual.active .rig-spinner { display: block; }
-        
-        .status-badge {
-            margin-top: 15px;
-            background: #dfe6e9; color: #636e72;
-            padding: 5px 15px; border-radius: 12px; font-size: 12px; font-weight: 600;
-        }
-        .mining-visual.active + .status-badge {
-            background: rgba(108, 92, 231, 0.15); color: var(--primary);
-            animation: pulse 2s infinite;
+            z-index: 2;
         }
 
-        /* --- GRID MENU --- */
-        .menu-grid {
-            width: 100%;
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .header h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 24px;
+            margin: 0;
+            background: linear-gradient(45deg, #333, #666);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header p {
+            color: #888;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        /* Language Grid Scrollable */
+        .lang-container {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 5px; /* فضا برای اسکرول بار */
+        }
+        
+        /* مخفی کردن اسکرول بار زشت */
+        .lang-container::-webkit-scrollbar { width: 4px; }
+        .lang-container::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+
+        .lang-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-top: auto;
+            gap: 12px;
+            padding-bottom: 20px;
         }
 
-        .menu-item {
-            background: rgba(255,255,255,0.7);
+        .lang-card {
+            background: #fff;
+            border-radius: 16px;
             padding: 15px;
-            border-radius: 20px;
             display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            border: 1px solid rgba(0,0,0,0.04);
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+        }
+        .lang-card:active {
+            transform: scale(0.96);
+            background: #f0f0f0;
+        }
+        .flag { font-size: 20px; }
+        .lang-name { font-size: 13px; font-weight: 500; color: #444; }
+
+        /* Verify Screen */
+        #verify-screen {
+            display: none;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 10px;
-            cursor: pointer;
-            transition: 0.2s;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            height: 100%;
+            animation: fadeIn 0.5s;
         }
-        .menu-item:active { transform: scale(0.96); }
-        
-        .icon-box {
-            width: 45px; height: 45px;
-            border-radius: 14px;
-            display: flex; justify-content: center; align-items: center;
-            font-size: 20px; color: #fff;
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .shield-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #6C5DD3, #00C9FF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
-        
-        /* Gradients for buttons */
-        .bg-mining { background: linear-gradient(135deg, #a8c0ff 0%, #3f2b96 100%); }
-        .bg-ref { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%); }
-        .bg-wallet { background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%); }
-        .bg-social { background: linear-gradient(135deg, #fccb90 0%, #d57eeb 100%); }
-
-        .menu-label { font-size: 13px; font-weight: 600; color: var(--text-dark); }
-
-        /* --- MODALS (Bottom Sheet) --- */
-        .modal {
-            position: fixed; bottom: 0; left: 0; width: 100%; height: 0;
-            background: #fff; border-radius: 30px 30px 0 0;
-            z-index: 100; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            overflow: hidden; box-shadow: 0 -10px 40px rgba(0,0,0,0.1);
-        }
-        .modal.open { height: 75vh; }
-        
-        .modal-header { padding: 25px; display: flex; justify-content: space-between; align-items: center; }
-        .modal-title { font-size: 20px; font-weight: 700; color: var(--text-dark); }
-        .close-btn { background: #f1f2f6; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-        
-        .modal-body { padding: 0 25px 25px; overflow-y: auto; height: calc(100% - 80px); }
-
-        .info-card { background: #f8f9fa; padding: 15px; border-radius: 15px; margin-bottom: 15px; }
-        .info-label { font-size: 12px; color: var(--text-light); margin-bottom: 5px; }
-        .info-value { font-size: 16px; font-weight: 600; color: var(--text-dark); word-break: break-all; }
 
         .action-btn {
-            width: 100%; padding: 16px; border: none; border-radius: 16px;
-            background: var(--primary); color: #fff; font-size: 16px; font-weight: 600;
-            margin-top: 15px; cursor: pointer; box-shadow: 0 5px 15px rgba(108, 92, 231, 0.3);
+            background: #333;
+            color: white;
+            width: 100%;
+            padding: 16px;
+            border-radius: 18px;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: auto;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
         }
-
-        /* Social Links List */
-        .social-link {
-            display: flex; align-items: center; padding: 12px;
-            background: #fff; border: 1px solid #eee; border-radius: 12px;
-            margin-bottom: 10px; text-decoration: none; color: var(--text-dark);
-            transition: 0.2s;
-        }
-        .social-link:hover { transform: translateX(5px); border-color: var(--primary); }
-        .social-link i { width: 30px; color: var(--primary); font-size: 18px; }
-
-        @keyframes spin { 100% { transform: rotate(360deg); } }
-        @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+        .action-btn:active { transform: scale(0.98); }
 
     </style>
 </head>
 <body>
 
-    <!-- 7. Mandatory Channel Join (Lock Screen) -->
-    <div id="lock-screen" style="display:none;">
-        <img src="https://cdn-icons-png.flaticon.com/512/2111/2111646.png" width="60" style="margin-bottom: 20px;">
-        <h2>Access Restricted</h2>
-        <p style="color: #636e72; margin: 10px 0 30px; font-size: 14px;">
-            To use ZENO Miner, you must be a member of our official channel.
-        </p>
-        <a href="https://t.me/ZENO_Core" target="_blank" class="action-btn" style="text-decoration: none; display: block; line-height: 20px;">
-            JOIN @ZENO_Core
-        </a>
-        <button onclick="verifyJoin()" style="background: transparent; color: #999; border: none; margin-top: 20px; font-size: 13px;">
-            I have joined, let me in
-        </button>
+    <!-- AUDIO ELEMENTS -->
+    <!-- صدای تیک دکمه ها -->
+    <!-- صدای اینترو (شما باید لینک فایل خودتان را اینجا بگذارید) -->
+    <audio id="intro-audio" src="https://assets.mixkit.co/sfx/preview/mixkit-cinematic-mystery-trailer-opening-hit-2453.mp3"></audio>
+
+    <!-- INTRO -->
+    <div id="intro-layer">
+        <canvas id="warp-canvas"></canvas>
+        <div class="intro-logo" id="logo-text">ZENO CORE</div>
+        
+        <!-- این لایه کل صفحه را میپوشاند تا با اولین کلیک، اینترو شروع شود -->
+        <div id="start-overlay" onclick="startCinematic()">
+            <div class="tap-hint">Tap to Initialize</div>
+        </div>
     </div>
 
-    <!-- Main App -->
-    <div class="app-container">
-        <div class="glass-card">
+    <!-- APP -->
+    <div id="app-layer">
+        <div class="glass-panel">
             
-            <!-- Header -->
-            <div class="header">
-                <div class="brand">
-                    <i class="fas fa-microchip" style="color: var(--primary); font-size: 24px;"></i>
-                    <span class="logo-text">ZENO</span>
+            <!-- Language Selection View -->
+            <div id="view-lang" style="display: flex; flex-direction: column; height: 100%;">
+                <div class="header">
+                    <h1>Choose Language</h1>
+                    <p>Select your interface language</p>
                 </div>
-                <div class="lang-btn" onclick="toggleLang()">EN / FA</div>
-            </div>
-
-            <!-- 4. Balance Display -->
-            <div class="balance-box">
-                <div class="balance-title" id="lbl-balance">Available Balance</div>
-                <div class="balance-value"><span id="balance">0.00</span><span class="currency">SATS</span></div>
-            </div>
-
-            <!-- 5. Mining Visual (Low Interaction) -->
-            <div class="mining-visual" id="miningRig">
-                <div class="rig-circle"></div>
-                <div class="rig-spinner"></div>
-                <i class="fas fa-server chip-icon"></i>
-            </div>
-            <div class="status-badge" id="miningStatus">System Idle</div>
-
-            <!-- Dashboard Grid -->
-            <div class="menu-grid">
-                <!-- Mining Button -->
-                <div class="menu-item" onclick="toggleMining()">
-                    <div class="icon-box bg-mining"><i class="fas fa-bolt"></i></div>
-                    <span class="menu-label" id="btn-mine">Start Mining</span>
-                </div>
-                
-                <!-- Referral Button -->
-                <div class="menu-item" onclick="openModal('ref')">
-                    <div class="icon-box bg-ref"><i class="fas fa-users"></i></div>
-                    <span class="menu-label" id="btn-ref">Referral</span>
-                </div>
-
-                <!-- Wallet Button -->
-                <div class="menu-item" onclick="openModal('wallet')">
-                    <div class="icon-box bg-wallet"><i class="fas fa-wallet"></i></div>
-                    <span class="menu-label" id="btn-wallet">Wallet</span>
-                </div>
-
-                <!-- Community Button (Rule 8) -->
-                <div class="menu-item" onclick="openModal('social')">
-                    <div class="icon-box bg-social"><i class="fas fa-share-alt"></i></div>
-                    <span class="menu-label" id="btn-social">Community</span>
+                <div class="lang-container">
+                    <div class="lang-grid" id="lang-grid">
+                        <!-- دکمه‌ها با جاوا اسکریپت ساخته می‌شوند -->
+                    </div>
                 </div>
             </div>
 
-        </div>
-    </div>
-
-    <!-- MODALS -->
-
-    <!-- Referral Modal -->
-    <div id="modal-ref" class="modal">
-        <div class="modal-header">
-            <span class="modal-title">Referral Squad</span>
-            <div class="close-btn" onclick="closeModal('ref')"><i class="fas fa-times"></i></div>
-        </div>
-        <div class="modal-body">
-            <p style="font-size: 13px; color: #666; margin-bottom: 20px; line-height: 1.6;" id="txt-ref-rule">
-                Invite friends to earn more.<br>
-                <b>1 Invite = 1 SAT</b><br>
-                <b>5+ Invites = 2 SATS (Bonus Mode)</b>
-            </p>
-            
-            <div class="info-card">
-                <div class="info-label">YOUR EXCLUSIVE LINK</div>
-                <div class="info-value" id="ref-link" style="font-size: 13px; color: var(--primary);">Loading...</div>
+            <!-- Verify View -->
+            <div id="verify-screen">
+                <div class="shield-icon">🛡️</div>
+                <h2 style="margin:0; font-size:20px;">Verification</h2>
+                <p style="text-align:center; color:#777; font-size:13px; line-height:1.6; padding:0 10px;">
+                    To protect our community, please verify your membership in the official channel.
+                </p>
+                <div style="flex:1;"></div>
+                <button class="action-btn" onclick="checkMembership()">Verify Membership</button>
+                <p id="msg-box" style="font-size:12px; color:#999; height:20px; margin-top:10px;"></p>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                <div class="info-card">
-                    <div class="info-label">TOTAL INVITES</div>
-                    <div class="info-value" id="ref-count">0</div>
-                </div>
-                <div class="info-card">
-                    <div class="info-label">ACTIVE MINERS</div>
-                    <div class="info-value" id="ref-active">0</div>
-                </div>
-            </div>
-
-            <button class="action-btn" onclick="copyRef()">Copy Link</button>
-        </div>
-    </div>
-
-    <!-- Wallet Modal -->
-    <div id="modal-wallet" class="modal">
-        <div class="modal-header">
-            <span class="modal-title">Wallet Connect</span>
-            <div class="close-btn" onclick="closeModal('wallet')"><i class="fas fa-times"></i></div>
-        </div>
-        <div class="modal-body">
-            <p style="font-size: 13px; color: #666; margin-bottom: 20px;" id="txt-wallet-desc">
-                Submit your USDT-TRC20 address for future payouts.
-            </p>
-            
-            <div class="info-card">
-                <div class="info-label">SAVED ADDRESS</div>
-                <input type="text" id="input-wallet" placeholder="Enter TRC20 Address (T...)" 
-                       style="width: 100%; border: none; background: transparent; font-weight: 600; outline: none; color: var(--text-dark);">
-            </div>
-
-            <button class="action-btn" onclick="saveWallet()">Save Address</button>
-        </div>
-    </div>
-
-    <!-- Community Modal (Rule 8 - All Links) -->
-    <div id="modal-social" class="modal">
-        <div class="modal-header">
-            <span class="modal-title">Official Links</span>
-            <div class="close-btn" onclick="closeModal('social')"><i class="fas fa-times"></i></div>
-        </div>
-        <div class="modal-body">
-            <a href="https://x.com/ZenoOpenal" target="_blank" class="social-link">
-                <i class="fab fa-twitter"></i> <span>Twitter (X)</span>
-            </a>
-            <a href="https://t.me/ZENO_Core" target="_blank" class="social-link">
-                <i class="fab fa-telegram-plane"></i> <span>Telegram Channel</span>
-            </a>
-            <a href="https://www.instagram.com/zenopr0_core?igsh=bnMyMzVvOXdwaGhu" target="_blank" class="social-link">
-                <i class="fab fa-instagram"></i> <span>Instagram</span>
-            </a>
-            <a href="https://youtube.com/@zenocore-pro?si=FuHIYHxj50skzTf1" target="_blank" class="social-link">
-                <i class="fab fa-youtube"></i> <span>YouTube</span>
-            </a>
-            <a href="https://t.me/ZenoAIHelperBot" target="_blank" class="social-link">
-                <i class="fas fa-robot"></i> <span>Telegram Bot</span>
-            </a>
-            <a href="mailto:zeno.openal@gamil.com" class="social-link">
-                <i class="fas fa-envelope"></i> <span>Email Support</span>
-            </a>
-            <a href="https://zenoopenal.github.io/-my-site/" target="_blank" class="social-link">
-                <i class="fas fa-globe"></i> <span>Official Website</span>
-            </a>
         </div>
     </div>
 
@@ -369,200 +265,205 @@
         const tg = window.Telegram.WebApp;
         tg.expand();
 
-        // CONFIGURATION
-        const CONFIG = {
-            WORKER_URL: "https://zenoopenal.zeno-openal.workers.dev",
-            MAX_DAILY_SATS: 5,
-            RESET_PERIOD_MS: 3 * 24 * 60 * 60 * 1000 // 3 Days
-        };
+        // ----------------------------------------------------
+        // 1. DATA: All Major Telegram Languages
+        // ----------------------------------------------------
+        const languages = [
+            { code: 'en', flag: '🇬🇧', name: 'English' },
+            { code: 'fa', flag: '🇮🇷', name: 'فارسی' },
+            { code: 'ru', flag: '🇷🇺', name: 'Русский' },
+            { code: 'es', flag: '🇪🇸', name: 'Español' },
+            { code: 'de', flag: '🇩🇪', name: 'Deutsch' },
+            { code: 'fr', flag: '🇫🇷', name: 'Français' },
+            { code: 'it', flag: '🇮🇹', name: 'Italiano' },
+            { code: 'pt', flag: '🇵🇹', name: 'Português' },
+            { code: 'tr', flag: '🇹🇷', name: 'Türkçe' },
+            { code: 'ar', flag: '🇸🇦', name: 'العربية' },
+            { code: 'uk', flag: '🇺🇦', name: 'Українська' },
+            { code: 'uz', flag: '🇺🇿', name: 'Oʻzbek' },
+            { code: 'id', flag: '🇮🇩', name: 'Indonesia' },
+            { code: 'hi', flag: '🇮🇳', name: 'हिंदी' }
+        ];
 
-        // STATE MANAGEMENT
-        let state = {
-            lang: 'en',
-            balance: 0.00,
-            miningActive: false,
-            dailyMined: 0,
-            lastLogin: Date.now(),
-            wallet: "",
-            referrals: 0
-        };
+        // Populate Grid
+        const grid = document.getElementById('lang-grid');
+        languages.forEach(lang => {
+            const btn = document.createElement('div');
+            btn.className = 'lang-card';
+            btn.innerHTML = `<span class="flag">${lang.flag}</span><span class="lang-name">${lang.name}</span>`;
+            btn.onclick = () => selectLanguage(lang.code);
+            grid.appendChild(btn);
+        });
 
-        const DICT = {
-            en: {
-                balance: "Available Balance",
-                start: "Start Mining",
-                mining: "Mining Active...",
-                ref: "Referral",
-                wallet: "Wallet",
-                social: "Community",
-                ref_rule: "1 Invite = 1 SAT<br>5+ Invites = 2 SATS (Bonus Mode)",
-                wallet_desc: "Submit your USDT-TRC20 address for future payouts."
-            },
-            fa: {
-                balance: "موجودی در دسترس",
-                start: "شروع استخراج",
-                mining: "در حال استخراج...",
-                ref: "رفرال",
-                wallet: "کیف پول",
-                social: "جامعه",
-                ref_rule: "۱ دعوت = ۱ ساتوشی<br>۵+ دعوت = ۲ ساتوشی (حالت پاداش)",
-                wallet_desc: "آدرس USDT-TRC20 خود را برای واریزهای آینده ثبت کنید."
-            }
-        };
-
-        // INITIALIZATION
-        window.onload = function() {
-            loadState();
-            checkInactivity();
-            checkJoinStatus();
+        // ----------------------------------------------------
+        // 2. AUDIO SYSTEM (Simple Tick + Intro)
+        // ----------------------------------------------------
+        // صدای تیک کوتاه و خشک (Synthesized Tick)
+        function playTick() {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if(!AudioContext) return;
+            const ctx = new AudioContext();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
             
-            // Mock Data for Demo
-            const user = tg.initDataUnsafe.user;
-            const uid = user ? user.id : "198734939";
-            document.getElementById('ref-link').innerText = `https://t.me/ZenoMinerBot?start=${uid}`;
+            osc.connect(gain);
+            gain.connect(ctx.destination);
             
-            updateUI();
-        };
-
-        // LOGIC FUNCTIONS
-
-        // 6. Inactivity Rule & Future Proofing Logic
-        function checkInactivity() {
-            const now = Date.now();
-            if (now - state.lastLogin > CONFIG.RESET_PERIOD_MS) {
-                state.balance = 0; // Reset logic as requested
-                state.miningActive = false;
-                tg.showAlert("Mining reset due to 3 days inactivity!");
-            }
-            state.lastLogin = now;
-            saveState();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(800, ctx.currentTime);
+            gain.gain.setValueAtTime(0.05, ctx.currentTime); // صدای خیلی کم
+            gain.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + 0.05); // خیلی کوتاه
+            
+            osc.start();
+            osc.stop(ctx.currentTime + 0.05);
+            
+            if(tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
         }
 
-        // 7. Channel Join Check
-        function checkJoinStatus() {
-            // In a real app, you call the bot API here checkChatMember
-            if(!localStorage.getItem("zeno_joined")) {
-                document.getElementById('lock-screen').style.display = 'flex';
-            }
+        // ----------------------------------------------------
+        // 3. VISUALS: Warp Speed Tunnel (Canvas)
+        // ----------------------------------------------------
+        const canvas = document.getElementById('warp-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let stars = [];
+        let speed = 0.5; // سرعت اولیه کم
+        let isWarping = false;
+
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
         }
+        window.addEventListener('resize', resize);
+        resize();
 
-        function verifyJoin() {
-            localStorage.setItem("zeno_joined", "true");
-            document.getElementById('lock-screen').style.display = 'none';
-        }
-
-        // 5. Mining Logic (Low Interaction, Cap at 5)
-        function toggleMining() {
-            if(state.dailyMined >= CONFIG.MAX_DAILY_SATS) {
-                tg.showAlert("Daily Limit Reached (5 SATS). Come back tomorrow!");
-                return;
+        class Star {
+            constructor() {
+                this.x = Math.random() * width - width / 2;
+                this.y = Math.random() * height - height / 2;
+                this.z = Math.random() * width; // عمق
             }
-
-            state.miningActive = !state.miningActive;
-            
-            const rig = document.getElementById('miningRig');
-            const status = document.getElementById('miningStatus');
-            const btn = document.getElementById('btn-mine');
-
-            if(state.miningActive) {
-                rig.classList.add('active');
-                status.innerText = "Processing Blocks...";
-                status.style.color = "#6c5ce7";
-                btn.innerText = "Stop Mining";
+            update() {
+                this.z -= speed;
+                if (this.z <= 0) {
+                    this.z = width;
+                    this.x = Math.random() * width - width / 2;
+                    this.y = Math.random() * height - height / 2;
+                }
+            }
+            draw() {
+                let x = (this.x / this.z) * width + width / 2;
+                let y = (this.y / this.z) * height + height / 2;
+                let size = (1 - this.z / width) * 3; // ستاره‌ها وقتی نزدیک میشن بزرگ میشن
                 
-                // Simulation of mining
-                window.mineInterval = setInterval(() => {
-                    if(state.dailyMined >= CONFIG.MAX_DAILY_SATS) {
-                        toggleMining(); // Auto stop
-                        return;
-                    }
-                    state.balance += 0.0001;
-                    state.dailyMined += 0.0001;
-                    updateBalance();
-                }, 1000);
-
-                // API Push (Fire & Forget)
-                // fetch(`${CONFIG.WORKER_URL}/mine`, { method: 'POST', body: JSON.stringify({uid: tg.initDataUnsafe.user?.id}) });
-
-            } else {
-                rig.classList.remove('active');
-                status.innerText = "System Idle";
-                status.style.color = "#636e72";
-                btn.innerText = state.lang === 'en' ? DICT.en.start : DICT.fa.start;
-                clearInterval(window.mineInterval);
+                // افکت کشیدگی در سرعت بالا (خطی شدن)
+                if(isWarping) {
+                    let prevX = (this.x / (this.z + speed*2)) * width + width / 2;
+                    let prevY = (this.y / (this.z + speed*2)) * height + height / 2;
+                    
+                    ctx.beginPath();
+                    ctx.strokeStyle = `rgba(200, 200, 255, ${1 - this.z/width})`;
+                    ctx.lineWidth = size;
+                    ctx.moveTo(prevX, prevY);
+                    ctx.lineTo(x, y);
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${1 - this.z/width})`;
+                    ctx.beginPath();
+                    ctx.arc(x, y, size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
             }
-            saveState();
         }
 
-        function updateBalance() {
-            document.getElementById('balance').innerText = state.balance.toFixed(4);
-        }
+        for (let i = 0; i < 400; i++) stars.push(new Star());
 
-        // 2. Referral Logic
-        function updateReferralStats() {
-            // Logic: If referrals > 5, multiplier increases (simulated in display)
-            document.getElementById('ref-count').innerText = state.referrals;
-            document.getElementById('ref-active').innerText = state.referrals; // Mock active
-        }
-
-        // 3. Wallet Logic
-        function saveWallet() {
-            const input = document.getElementById('input-wallet').value;
-            if(!input.startsWith("T") || input.length < 15) {
-                tg.showAlert("Invalid TRC20 Address!");
-                return;
-            }
-            state.wallet = input;
-            saveState();
-            tg.showAlert("Address Saved!");
-            closeModal('wallet');
+        function animate() {
+            ctx.fillStyle = "black";
+            ctx.fillRect(0, 0, width, height);
             
-            // Sync with Worker
-            // fetch(`${CONFIG.WORKER_URL}/wallet`, { method: 'POST', body: JSON.stringify({wallet: input}) });
+            stars.forEach(star => {
+                star.update();
+                star.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+
+        // ----------------------------------------------------
+        // 4. LOGIC: Cinematic Flow
+        // ----------------------------------------------------
+        function startCinematic() {
+            // 1. Play Audio
+            const audio = document.getElementById('intro-audio');
+            // نکته: برای صدای خودتان، آدرس فایل mp3 را در تگ audio بالا عوض کنید
+            audio.volume = 1.0;
+            audio.play().catch(e => console.log("Audio requires interaction"));
+
+            // 2. Hide "Tap" hint
+            document.getElementById('start-overlay').style.display = 'none';
+
+            // 3. Show Logo with Flash
+            const logo = document.getElementById('logo-text');
+            logo.style.opacity = 1;
+            logo.style.transform = 'scale(1)';
+
+            // 4. Warp Speed Effect
+            isWarping = true;
+            let accelerator = setInterval(() => {
+                speed += 2; // افزایش سرعت
+                if(speed > 50) clearInterval(accelerator);
+            }, 50);
+
+            // 5. Transition to App (After 3 seconds)
+            setTimeout(() => {
+                // Flash white effect
+                const flash = document.createElement('div');
+                flash.style.position = 'fixed';
+                flash.style.top = '0'; flash.style.left = '0';
+                flash.style.width = '100%'; flash.style.height = '100%';
+                flash.style.background = 'white';
+                flash.style.zIndex = '10000';
+                flash.style.transition = 'opacity 0.5s';
+                document.body.appendChild(flash);
+
+                // Fade out Intro
+                document.getElementById('intro-layer').style.display = 'none';
+                
+                // Show App
+                const app = document.getElementById('app-layer');
+                app.style.opacity = 1;
+                app.style.pointerEvents = 'all';
+
+                // Fade out flash
+                setTimeout(() => {
+                    flash.style.opacity = 0;
+                    setTimeout(() => flash.remove(), 500);
+                }, 100);
+
+            }, 2800);
         }
 
-        // UTILS
-        function toggleLang() {
-            state.lang = state.lang === 'en' ? 'fa' : 'en';
-            updateUI();
+        function selectLanguage(code) {
+            playTick();
+            // Transition to Verify
+            document.getElementById('view-lang').style.display = 'none';
+            document.getElementById('verify-screen').style.display = 'flex';
         }
 
-        function updateUI() {
-            const txt = DICT[state.lang];
-            
-            document.getElementById('lbl-balance').innerText = txt.balance;
-            document.getElementById('btn-mine').innerText = state.miningActive ? (state.lang==='en'?"Stop":"توقف") : txt.start;
-            document.getElementById('miningStatus').innerText = state.miningActive ? txt.mining : (state.lang==='en'?"System Idle":"سیستم آماده");
-            document.getElementById('btn-ref').innerText = txt.ref;
-            document.getElementById('btn-wallet').innerText = txt.wallet;
-            document.getElementById('btn-social').innerText = txt.social;
-            
-            document.getElementById('txt-ref-rule').innerHTML = txt.ref_rule;
-            document.getElementById('txt-wallet-desc').innerText = txt.wallet_desc;
-
-            document.body.style.direction = state.lang === 'fa' ? 'rtl' : 'ltr';
-            if(state.wallet) document.getElementById('input-wallet').value = state.wallet;
-            updateReferralStats();
-            updateBalance();
-        }
-
-        function openModal(id) {
-            document.getElementById('modal-'+id).classList.add('open');
-        }
-        function closeModal(id) {
-            document.getElementById('modal-'+id).classList.remove('open');
-        }
-        function copyRef() {
-            navigator.clipboard.writeText(document.getElementById('ref-link').innerText);
-            tg.showAlert("Link Copied!");
-        }
-
-        function saveState() {
-            localStorage.setItem('zeno_v3_state', JSON.stringify(state));
-        }
-        function loadState() {
-            const s = localStorage.getItem('zeno_v3_state');
-            if(s) state = JSON.parse(s);
+        function checkMembership() {
+            playTick();
+            if(tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+            const msg = document.getElementById('msg-box');
+            msg.innerText = "Checking blockchain status...";
+            setTimeout(() => {
+                tg.openTelegramLink('https://t.me/ZENO_Core');
+                msg.innerText = "Please join channel first.";
+                msg.style.color = "red";
+            }, 1000);
         }
 
     </script>
