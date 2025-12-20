@@ -3,567 +3,497 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ZENO | AI Mining</title>
+    <title>ZENO Cat Miner</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap');
-
         :root {
-            --primary: #6c5ce7;
-            --secondary: #a29bfe;
-            --accent: #00cec9;
-            --glass-bg: rgba(255, 255, 255, 0.65);
-            --glass-border: rgba(255, 255, 255, 0.8);
-            --text-dark: #2d3436;
-            --text-light: #636e72;
+            --neon-purple: #bc13fe;
+            --neon-blue: #0ff0fc;
+            --bg-color: #050505;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
 
         body {
-            font-family: 'Outfit', sans-serif;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            background-image: url('https://img.freepik.com/free-vector/gradient-grainy-gradient-texture-wallpaper_23-2148974619.jpg'); /* Soft purple gradient placeholder */
-            background-size: cover;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             overflow: hidden;
-            color: var(--text-dark);
-        }
-
-        /* --- LOCK SCREEN (CHANNEL JOIN) --- */
-        #lock-screen {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(255,255,255,0.95); z-index: 9999;
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            text-align: center; padding: 30px;
-            backdrop-filter: blur(20px);
-        }
-
-        /* --- MAIN GLASS PANEL --- */
-        .app-container {
-            width: 100%; height: 100%;
-            display: flex; flex-direction: column;
-            padding: 20px;
-            position: relative;
-        }
-
-        .glass-card {
-            background: var(--glass-bg);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid var(--glass-border);
-            border-radius: 30px;
-            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
-            padding: 20px;
-            flex: 1;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            overflow-y: auto;
+            height: 100vh;
         }
 
-        /* --- HEADER --- */
-        .header { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .brand { display: flex; align-items: center; gap: 10px; }
-        .logo-text { font-size: 24px; font-weight: 700; color: var(--primary); letter-spacing: -1px; }
-        
-        .lang-btn {
-            background: #fff; padding: 6px 14px; border-radius: 20px;
-            font-size: 12px; font-weight: 700; color: var(--primary);
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05); cursor: pointer;
-        }
-
-        /* --- BALANCE --- */
-        .balance-box { text-align: center; margin-bottom: 30px; }
-        .balance-title { font-size: 14px; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; }
-        .balance-value { font-size: 48px; font-weight: 700; color: var(--text-dark); line-height: 1.1; }
-        .currency { font-size: 18px; color: var(--primary); vertical-align: top; margin-left: 5px; }
-
-        /* --- MINING GRAPHIC (RIG) --- */
-        .mining-visual {
-            width: 160px; height: 160px;
-            margin: 0 auto 30px;
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        
-        /* The Chips/Extraction Visual */
-        .rig-circle {
-            width: 100%; height: 100%; border-radius: 50%;
-            border: 8px solid rgba(108, 92, 231, 0.1);
-            position: absolute;
-        }
-        .rig-spinner {
-            width: 100%; height: 100%; border-radius: 50%;
-            border: 8px solid transparent;
-            border-top-color: var(--primary);
-            position: absolute;
-            animation: spin 3s linear infinite;
-            display: none; /* Hidden until active */
-        }
-        .chip-icon {
-            font-size: 50px; color: #dfe6e9;
-            transition: 0.3s;
-        }
-        
-        .mining-visual.active .chip-icon { color: var(--primary); transform: scale(1.1); filter: drop-shadow(0 0 10px rgba(108, 92, 231, 0.5)); }
-        .mining-visual.active .rig-spinner { display: block; }
-        
-        .status-badge {
-            margin-top: 15px;
-            background: #dfe6e9; color: #636e72;
-            padding: 5px 15px; border-radius: 12px; font-size: 12px; font-weight: 600;
-        }
-        .mining-visual.active + .status-badge {
-            background: rgba(108, 92, 231, 0.15); color: var(--primary);
-            animation: pulse 2s infinite;
-        }
-
-        /* --- GRID MENU --- */
-        .menu-grid {
-            width: 100%;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-top: auto;
-        }
-
-        .menu-item {
-            background: rgba(255,255,255,0.7);
+        /* --- Header & Stats --- */
+        .header {
             padding: 15px;
+            background: linear-gradient(180deg, rgba(0,0,0,0.8) 0%, transparent 100%);
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info {
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .main-balance {
+            text-align: center;
+            flex-grow: 1;
+        }
+
+        .balance-amount {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .balance-label {
+            font-size: 12px;
+            color: var(--neon-purple);
+            letter-spacing: 1px;
+        }
+
+        /* --- Game Arena --- */
+        .game-area {
+            flex-grow: 1;
+            position: relative;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #000 100%);
+            overflow: hidden;
+            margin: 10px;
             border-radius: 20px;
+            border: 1px solid var(--neon-purple);
+            box-shadow: inset 0 0 20px rgba(188, 19, 254, 0.2);
+        }
+
+        .grid-lines {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background-image: 
+                linear-gradient(var(--glass-border) 1px, transparent 1px),
+                linear-gradient(90deg, var(--glass-border) 1px, transparent 1px);
+            background-size: 40px 40px;
+            transform: perspective(500px) rotateX(60deg) translateY(-100px) translateZ(-200px);
+            opacity: 0.3;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: perspective(500px) rotateX(60deg) translateY(0) translateZ(-200px); }
+            100% { transform: perspective(500px) rotateX(60deg) translateY(40px) translateZ(-200px); }
+        }
+
+        /* Characters */
+        .character {
+            position: absolute;
+            font-size: 40px;
+            transition: all 0.3s ease-out;
+            filter: drop-shadow(0 0 5px white);
+        }
+
+        #cat { 
+            z-index: 5;
+            transition: top 0.5s ease, left 0.5s ease;
+        }
+        #mouse { 
+            z-index: 4; 
+            animation: mouseWiggle 1s infinite alternate;
+        }
+
+        @keyframes mouseWiggle {
+            0% { transform: rotate(-10deg); }
+            100% { transform: rotate(10deg); }
+        }
+
+        .floating-score {
+            position: absolute;
+            color: #0f0;
+            font-weight: bold;
+            font-size: 20px;
+            pointer-events: none;
+            animation: floatUp 1s forwards;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-50px); opacity: 0; }
+        }
+
+        /* --- Controls / Status --- */
+        .game-status {
+            text-align: center;
+            padding: 10px;
+            font-size: 14px;
+            color: #ccc;
+            background: rgba(0,0,0,0.5);
+        }
+
+        .progress-bar {
+            width: 80%;
+            height: 6px;
+            background: #333;
+            margin: 5px auto;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--neon-purple);
+            width: 0%; /* JS sets this */
+            transition: width 0.5s;
+        }
+
+        /* --- Navigation --- */
+        .nav-bar {
+            background: rgba(20, 20, 20, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-around;
+            padding-bottom: 25px; /* Safe area */
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: #666;
+            font-size: 12px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            gap: 10px;
+            gap: 5px;
             cursor: pointer;
-            transition: 0.2s;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            transition: color 0.3s;
         }
-        .menu-item:active { transform: scale(0.96); }
-        
-        .icon-box {
-            width: 45px; height: 45px;
-            border-radius: 14px;
-            display: flex; justify-content: center; align-items: center;
-            font-size: 20px; color: #fff;
+
+        .nav-btn.active {
+            color: var(--neon-blue);
         }
-        
-        /* Gradients for buttons */
-        .bg-mining { background: linear-gradient(135deg, #a8c0ff 0%, #3f2b96 100%); }
-        .bg-ref { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%); }
-        .bg-wallet { background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%); }
-        .bg-social { background: linear-gradient(135deg, #fccb90 0%, #d57eeb 100%); }
 
-        .menu-label { font-size: 13px; font-weight: 600; color: var(--text-dark); }
+        .nav-icon {
+            font-size: 24px;
+            margin-bottom: 2px;
+        }
 
-        /* --- MODALS (Bottom Sheet) --- */
+        /* --- Modals (Bank, Language, etc) --- */
         .modal {
-            position: fixed; bottom: 0; left: 0; width: 100%; height: 0;
-            background: #fff; border-radius: 30px 30px 0 0;
-            z-index: 100; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            overflow: hidden; box-shadow: 0 -10px 40px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+            display: none; /* Hidden by default */
+            justify-content: center;
+            align-items: flex-end; /* Slide up from bottom */
         }
-        .modal.open { height: 75vh; }
-        
-        .modal-header { padding: 25px; display: flex; justify-content: space-between; align-items: center; }
-        .modal-title { font-size: 20px; font-weight: 700; color: var(--text-dark); }
-        .close-btn { background: #f1f2f6; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-        
-        .modal-body { padding: 0 25px 25px; overflow-y: auto; height: calc(100% - 80px); }
 
-        .info-card { background: #f8f9fa; padding: 15px; border-radius: 15px; margin-bottom: 15px; }
-        .info-label { font-size: 12px; color: var(--text-light); margin-bottom: 5px; }
-        .info-value { font-size: 16px; font-weight: 600; color: var(--text-dark); word-break: break-all; }
+        .modal.open {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1a1a1a;
+            width: 100%;
+            max-width: 500px;
+            border-radius: 20px 20px 0 0;
+            padding: 25px;
+            border-top: 2px solid var(--neon-purple);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title { font-size: 20px; font-weight: bold; }
+        .close-btn { background: none; border: none; color: #fff; font-size: 24px; }
+
+        /* Bank Specific Styles */
+        .bank-card {
+            background: linear-gradient(135deg, #2a0a3d, #000);
+            border: 1px solid var(--neon-purple);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .bank-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 10px;
+        }
+        .bank-row:last-child { border: none; padding: 0; margin: 0; }
+
+        .stat-label { color: #aaa; font-size: 14px; }
+        .stat-value { color: #fff; font-weight: bold; }
+        .highlight { color: var(--neon-blue); }
 
         .action-btn {
-            width: 100%; padding: 16px; border: none; border-radius: 16px;
-            background: var(--primary); color: #fff; font-size: 16px; font-weight: 600;
-            margin-top: 15px; cursor: pointer; box-shadow: 0 5px 15px rgba(108, 92, 231, 0.3);
+            width: 100%;
+            padding: 15px;
+            background: var(--neon-purple);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            margin-top: 10px;
+            box-shadow: 0 0 15px rgba(188, 19, 254, 0.4);
         }
-
-        /* Social Links List */
-        .social-link {
-            display: flex; align-items: center; padding: 12px;
-            background: #fff; border: 1px solid #eee; border-radius: 12px;
-            margin-bottom: 10px; text-decoration: none; color: var(--text-dark);
-            transition: 0.2s;
-        }
-        .social-link:hover { transform: translateX(5px); border-color: var(--primary); }
-        .social-link i { width: 30px; color: var(--primary); font-size: 18px; }
-
-        @keyframes spin { 100% { transform: rotate(360deg); } }
-        @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
 
     </style>
 </head>
 <body>
 
-    <!-- 7. Mandatory Channel Join (Lock Screen) -->
-    <div id="lock-screen" style="display:none;">
-        <img src="https://cdn-icons-png.flaticon.com/512/2111/2111646.png" width="60" style="margin-bottom: 20px;">
-        <h2>Access Restricted</h2>
-        <p style="color: #636e72; margin: 10px 0 30px; font-size: 14px;">
-            To use ZENO Miner, you must be a member of our official channel.
-        </p>
-        <a href="https://t.me/ZENO_Core" target="_blank" class="action-btn" style="text-decoration: none; display: block; line-height: 20px;">
-            JOIN @ZENO_Core
-        </a>
-        <button onclick="verifyJoin()" style="background: transparent; color: #999; border: none; margin-top: 20px; font-size: 13px;">
-            I have joined, let me in
-        </button>
+    <!-- Header -->
+    <div class="header">
+        <div class="user-info">
+            <span id="username">@User</span>
+        </div>
+        <div class="main-balance">
+            <div class="balance-amount" id="display-balance">0.0000</div>
+            <div class="balance-label">ZN TOKEN</div>
+        </div>
+        <div id="lang-display">🇺🇸 EN</div>
     </div>
 
-    <!-- Main App -->
-    <div class="app-container">
-        <div class="glass-card">
-            
-            <!-- Header -->
-            <div class="header">
-                <div class="brand">
-                    <i class="fas fa-microchip" style="color: var(--primary); font-size: 24px;"></i>
-                    <span class="logo-text">ZENO</span>
-                </div>
-                <div class="lang-btn" onclick="toggleLang()">EN / FA</div>
-            </div>
+    <!-- Game Area -->
+    <div class="game-area" id="arena">
+        <div class="grid-lines"></div>
+        <div id="cat" class="character">🐱</div>
+        <div id="mouse" class="character">🐭</div>
+    </div>
 
-            <!-- 4. Balance Display -->
-            <div class="balance-box">
-                <div class="balance-title" id="lbl-balance">Available Balance</div>
-                <div class="balance-value"><span id="balance">0.00</span><span class="currency">SATS</span></div>
-            </div>
-
-            <!-- 5. Mining Visual (Low Interaction) -->
-            <div class="mining-visual" id="miningRig">
-                <div class="rig-circle"></div>
-                <div class="rig-spinner"></div>
-                <i class="fas fa-server chip-icon"></i>
-            </div>
-            <div class="status-badge" id="miningStatus">System Idle</div>
-
-            <!-- Dashboard Grid -->
-            <div class="menu-grid">
-                <!-- Mining Button -->
-                <div class="menu-item" onclick="toggleMining()">
-                    <div class="icon-box bg-mining"><i class="fas fa-bolt"></i></div>
-                    <span class="menu-label" id="btn-mine">Start Mining</span>
-                </div>
-                
-                <!-- Referral Button -->
-                <div class="menu-item" onclick="openModal('ref')">
-                    <div class="icon-box bg-ref"><i class="fas fa-users"></i></div>
-                    <span class="menu-label" id="btn-ref">Referral</span>
-                </div>
-
-                <!-- Wallet Button -->
-                <div class="menu-item" onclick="openModal('wallet')">
-                    <div class="icon-box bg-wallet"><i class="fas fa-wallet"></i></div>
-                    <span class="menu-label" id="btn-wallet">Wallet</span>
-                </div>
-
-                <!-- Community Button (Rule 8) -->
-                <div class="menu-item" onclick="openModal('social')">
-                    <div class="icon-box bg-social"><i class="fas fa-share-alt"></i></div>
-                    <span class="menu-label" id="btn-social">Community</span>
-                </div>
-            </div>
-
+    <!-- Game Status -->
+    <div class="game-status">
+        <div>DAILY MINING CAP</div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="daily-progress"></div>
         </div>
+        <div style="font-size: 12px; margin-top: 5px;">
+            <span id="mined-count">0</span> / 5 SATS Collected
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-bar">
+        <button class="nav-btn active" onclick="closeAllModals()">
+            <span class="nav-icon">🎮</span>
+            <span>Mine</span>
+        </button>
+        <button class="nav-btn" onclick="openModal('bank-modal')">
+            <span class="nav-icon">🏦</span>
+            <span>Bank</span>
+        </button>
+        <button class="nav-btn" onclick="openModal('invite-modal')">
+            <span class="nav-icon">👥</span>
+            <span>Invite</span>
+        </button>
+        <button class="nav-btn" onclick="openModal('lang-modal')">
+            <span class="nav-icon">🌍</span>
+            <span>Lang</span>
+        </button>
     </div>
 
     <!-- MODALS -->
 
-    <!-- Referral Modal -->
-    <div id="modal-ref" class="modal">
-        <div class="modal-header">
-            <span class="modal-title">Referral Squad</span>
-            <div class="close-btn" onclick="closeModal('ref')"><i class="fas fa-times"></i></div>
-        </div>
-        <div class="modal-body">
-            <p style="font-size: 13px; color: #666; margin-bottom: 20px; line-height: 1.6;" id="txt-ref-rule">
-                Invite friends to earn more.<br>
-                <b>1 Invite = 1 SAT</b><br>
-                <b>5+ Invites = 2 SATS (Bonus Mode)</b>
-            </p>
+    <!-- Bank Modal -->
+    <div id="bank-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title">My Wallet & Bank</span>
+                <button class="close-btn" onclick="closeAllModals()">×</button>
+            </div>
             
-            <div class="info-card">
-                <div class="info-label">YOUR EXCLUSIVE LINK</div>
-                <div class="info-value" id="ref-link" style="font-size: 13px; color: var(--primary);">Loading...</div>
+            <div class="bank-card">
+                <div class="bank-row">
+                    <span class="stat-label">Total ZN Mined</span>
+                    <span class="stat-value highlight" id="bank-zn">0.0000 ZN</span>
+                </div>
+                <div class="bank-row">
+                    <span class="stat-label">Invited Friends</span>
+                    <span class="stat-value" id="bank-invites">0 Users</span>
+                </div>
+                <div class="bank-row">
+                    <span class="stat-label">Est. USD Value</span>
+                    <span class="stat-value" style="color: #0f0;">$ <span id="bank-usd">0.00</span></span>
+                </div>
             </div>
 
+            <div style="margin-bottom: 15px;">
+                <label style="font-size: 12px; color: #aaa;">USDT (TRC20) Address</label>
+                <input type="text" placeholder="T..." style="width: 100%; padding: 12px; background: #333; border: 1px solid #555; border-radius: 8px; color: white; margin-top: 5px;">
+            </div>
+
+            <button class="action-btn">Connect Wallet</button>
+        </div>
+    </div>
+
+    <!-- Invite Modal -->
+    <div id="invite-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title">Referral Program</span>
+                <button class="close-btn" onclick="closeAllModals()">×</button>
+            </div>
+            <p style="color: #ccc; font-size: 14px;">
+                Invite friends and earn SATS!<br>
+                • 1 Invite = 1 SAT<br>
+                • 5 Invites = 2 SATS Bonus
+            </p>
+            <div style="background: #333; padding: 10px; border-radius: 8px; word-break: break-all; font-family: monospace; font-size: 12px; margin: 15px 0;">
+                https://t.me/ZenoAIHelperBot?start=ref_123456
+            </div>
+            <button class="action-btn" style="background: var(--neon-blue); color: black;">Copy Invite Link</button>
+        </div>
+    </div>
+
+    <!-- Language Modal -->
+    <div id="lang-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title">Select Language</span>
+                <button class="close-btn" onclick="closeAllModals()">×</button>
+            </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                <div class="info-card">
-                    <div class="info-label">TOTAL INVITES</div>
-                    <div class="info-value" id="ref-count">0</div>
-                </div>
-                <div class="info-card">
-                    <div class="info-label">ACTIVE MINERS</div>
-                    <div class="info-value" id="ref-active">0</div>
-                </div>
+                <button class="action-btn" style="background: #333; margin:0;">🇺🇸 English</button>
+                <button class="action-btn" style="background: #333; margin:0;">🇮🇷 Farsi</button>
+                <button class="action-btn" style="background: #333; margin:0;">🇷🇺 Russian</button>
+                <button class="action-btn" style="background: #333; margin:0;">🇪🇸 Spanish</button>
             </div>
-
-            <button class="action-btn" onclick="copyRef()">Copy Link</button>
-        </div>
-    </div>
-
-    <!-- Wallet Modal -->
-    <div id="modal-wallet" class="modal">
-        <div class="modal-header">
-            <span class="modal-title">Wallet Connect</span>
-            <div class="close-btn" onclick="closeModal('wallet')"><i class="fas fa-times"></i></div>
-        </div>
-        <div class="modal-body">
-            <p style="font-size: 13px; color: #666; margin-bottom: 20px;" id="txt-wallet-desc">
-                Submit your USDT-TRC20 address for future payouts.
-            </p>
-            
-            <div class="info-card">
-                <div class="info-label">SAVED ADDRESS</div>
-                <input type="text" id="input-wallet" placeholder="Enter TRC20 Address (T...)" 
-                       style="width: 100%; border: none; background: transparent; font-weight: 600; outline: none; color: var(--text-dark);">
-            </div>
-
-            <button class="action-btn" onclick="saveWallet()">Save Address</button>
-        </div>
-    </div>
-
-    <!-- Community Modal (Rule 8 - All Links) -->
-    <div id="modal-social" class="modal">
-        <div class="modal-header">
-            <span class="modal-title">Official Links</span>
-            <div class="close-btn" onclick="closeModal('social')"><i class="fas fa-times"></i></div>
-        </div>
-        <div class="modal-body">
-            <a href="https://x.com/ZenoOpenal" target="_blank" class="social-link">
-                <i class="fab fa-twitter"></i> <span>Twitter (X)</span>
-            </a>
-            <a href="https://t.me/ZENO_Core" target="_blank" class="social-link">
-                <i class="fab fa-telegram-plane"></i> <span>Telegram Channel</span>
-            </a>
-            <a href="https://www.instagram.com/zenopr0_core?igsh=bnMyMzVvOXdwaGhu" target="_blank" class="social-link">
-                <i class="fab fa-instagram"></i> <span>Instagram</span>
-            </a>
-            <a href="https://youtube.com/@zenocore-pro?si=FuHIYHxj50skzTf1" target="_blank" class="social-link">
-                <i class="fab fa-youtube"></i> <span>YouTube</span>
-            </a>
-            <a href="https://t.me/ZenoAIHelperBot" target="_blank" class="social-link">
-                <i class="fas fa-robot"></i> <span>Telegram Bot</span>
-            </a>
-            <a href="mailto:zeno.openal@gamil.com" class="social-link">
-                <i class="fas fa-envelope"></i> <span>Email Support</span>
-            </a>
-            <a href="https://zenoopenal.github.io/-my-site/" target="_blank" class="social-link">
-                <i class="fas fa-globe"></i> <span>Official Website</span>
-            </a>
         </div>
     </div>
 
     <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand();
+        // --- GAME LOGIC ---
+        const cat = document.getElementById('cat');
+        const mouse = document.getElementById('mouse');
+        const arena = document.getElementById('arena');
+        
+        let mined = 0;
+        const dailyCap = 5;
+        let balance = 0.0000;
+        let gameActive = true;
 
-        // CONFIGURATION
-        const CONFIG = {
-            WORKER_URL: "https://zenoopenal.zeno-openal.workers.dev",
-            MAX_DAILY_SATS: 5,
-            RESET_PERIOD_MS: 3 * 24 * 60 * 60 * 1000 // 3 Days
-        };
-
-        // STATE MANAGEMENT
-        let state = {
-            lang: 'en',
-            balance: 0.00,
-            miningActive: false,
-            dailyMined: 0,
-            lastLogin: Date.now(),
-            wallet: "",
-            referrals: 0
-        };
-
-        const DICT = {
-            en: {
-                balance: "Available Balance",
-                start: "Start Mining",
-                mining: "Mining Active...",
-                ref: "Referral",
-                wallet: "Wallet",
-                social: "Community",
-                ref_rule: "1 Invite = 1 SAT<br>5+ Invites = 2 SATS (Bonus Mode)",
-                wallet_desc: "Submit your USDT-TRC20 address for future payouts."
-            },
-            fa: {
-                balance: "موجودی در دسترس",
-                start: "شروع استخراج",
-                mining: "در حال استخراج...",
-                ref: "رفرال",
-                wallet: "کیف پول",
-                social: "جامعه",
-                ref_rule: "۱ دعوت = ۱ ساتوشی<br>۵+ دعوت = ۲ ساتوشی (حالت پاداش)",
-                wallet_desc: "آدرس USDT-TRC20 خود را برای واریزهای آینده ثبت کنید."
-            }
-        };
-
-        // INITIALIZATION
-        window.onload = function() {
-            loadState();
-            checkInactivity();
-            checkJoinStatus();
-            
-            // Mock Data for Demo
-            const user = tg.initDataUnsafe.user;
-            const uid = user ? user.id : "198734939";
-            document.getElementById('ref-link').innerText = `https://t.me/ZenoMinerBot?start=${uid}`;
-            
-            updateUI();
-        };
-
-        // LOGIC FUNCTIONS
-
-        // 6. Inactivity Rule & Future Proofing Logic
-        function checkInactivity() {
-            const now = Date.now();
-            if (now - state.lastLogin > CONFIG.RESET_PERIOD_MS) {
-                state.balance = 0; // Reset logic as requested
-                state.miningActive = false;
-                tg.showAlert("Mining reset due to 3 days inactivity!");
-            }
-            state.lastLogin = now;
-            saveState();
+        // Position Logic
+        function getRandomPosition() {
+            const arenaRect = arena.getBoundingClientRect();
+            // Subtract padding/size
+            const x = Math.floor(Math.random() * (arenaRect.width - 50));
+            const y = Math.floor(Math.random() * (arenaRect.height - 50));
+            return { x, y };
         }
 
-        // 7. Channel Join Check
-        function checkJoinStatus() {
-            // In a real app, you call the bot API here checkChatMember
-            if(!localStorage.getItem("zeno_joined")) {
-                document.getElementById('lock-screen').style.display = 'flex';
-            }
+        function moveMouse() {
+            if(!gameActive) return;
+            const pos = getRandomPosition();
+            mouse.style.left = pos.x + 'px';
+            mouse.style.top = pos.y + 'px';
         }
 
-        function verifyJoin() {
-            localStorage.setItem("zeno_joined", "true");
-            document.getElementById('lock-screen').style.display = 'none';
-        }
-
-        // 5. Mining Logic (Low Interaction, Cap at 5)
-        function toggleMining() {
-            if(state.dailyMined >= CONFIG.MAX_DAILY_SATS) {
-                tg.showAlert("Daily Limit Reached (5 SATS). Come back tomorrow!");
-                return;
-            }
-
-            state.miningActive = !state.miningActive;
+        function moveCatToMouse() {
+            if(!gameActive) return;
+            // Cat moves to where mouse IS
+            const mouseLeft = parseInt(mouse.style.left || 0);
+            const mouseTop = parseInt(mouse.style.top || 0);
             
-            const rig = document.getElementById('miningRig');
-            const status = document.getElementById('miningStatus');
-            const btn = document.getElementById('btn-mine');
+            cat.style.left = mouseLeft + 'px';
+            cat.style.top = mouseTop + 'px';
 
-            if(state.miningActive) {
-                rig.classList.add('active');
-                status.innerText = "Processing Blocks...";
-                status.style.color = "#6c5ce7";
-                btn.innerText = "Stop Mining";
+            // Check "collision" after delay (simulating travel time)
+            setTimeout(() => {
+                checkCatch();
+            }, 500); 
+        }
+
+        function checkCatch() {
+            // Simple visual check logic for demo
+            if(mined < dailyCap) {
+                // Success Catch
+                showFloatingScore(cat.offsetLeft, cat.offsetTop);
+                mined++;
+                balance += 0.0001; // Fake SAT value
+                updateUI();
                 
-                // Simulation of mining
-                window.mineInterval = setInterval(() => {
-                    if(state.dailyMined >= CONFIG.MAX_DAILY_SATS) {
-                        toggleMining(); // Auto stop
-                        return;
-                    }
-                    state.balance += 0.0001;
-                    state.dailyMined += 0.0001;
-                    updateBalance();
-                }, 1000);
-
-                // API Push (Fire & Forget)
-                // fetch(`${CONFIG.WORKER_URL}/mine`, { method: 'POST', body: JSON.stringify({uid: tg.initDataUnsafe.user?.id}) });
-
+                // Move mouse again
+                setTimeout(moveMouse, 200);
+                // Cat chases again
+                setTimeout(moveCatToMouse, 1200); 
             } else {
-                rig.classList.remove('active');
-                status.innerText = "System Idle";
-                status.style.color = "#636e72";
-                btn.innerText = state.lang === 'en' ? DICT.en.start : DICT.fa.start;
-                clearInterval(window.mineInterval);
+                gameActive = false;
+                mouse.style.display = 'none';
+                cat.innerHTML = '😴'; // Sleeping cat
+                alert("Daily Mining Cap Reached! Come back tomorrow.");
             }
-            saveState();
         }
 
-        function updateBalance() {
-            document.getElementById('balance').innerText = state.balance.toFixed(4);
-        }
-
-        // 2. Referral Logic
-        function updateReferralStats() {
-            // Logic: If referrals > 5, multiplier increases (simulated in display)
-            document.getElementById('ref-count').innerText = state.referrals;
-            document.getElementById('ref-active').innerText = state.referrals; // Mock active
-        }
-
-        // 3. Wallet Logic
-        function saveWallet() {
-            const input = document.getElementById('input-wallet').value;
-            if(!input.startsWith("T") || input.length < 15) {
-                tg.showAlert("Invalid TRC20 Address!");
-                return;
-            }
-            state.wallet = input;
-            saveState();
-            tg.showAlert("Address Saved!");
-            closeModal('wallet');
-            
-            // Sync with Worker
-            // fetch(`${CONFIG.WORKER_URL}/wallet`, { method: 'POST', body: JSON.stringify({wallet: input}) });
-        }
-
-        // UTILS
-        function toggleLang() {
-            state.lang = state.lang === 'en' ? 'fa' : 'en';
-            updateUI();
+        function showFloatingScore(x, y) {
+            const el = document.createElement('div');
+            el.className = 'floating-score';
+            el.innerText = '+1 SAT';
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+            arena.appendChild(el);
+            setTimeout(() => el.remove(), 1000);
         }
 
         function updateUI() {
-            const txt = DICT[state.lang];
+            document.getElementById('display-balance').innerText = balance.toFixed(4);
+            document.getElementById('mined-count').innerText = mined;
+            document.getElementById('daily-progress').style.width = (mined / dailyCap * 100) + '%';
             
-            document.getElementById('lbl-balance').innerText = txt.balance;
-            document.getElementById('btn-mine').innerText = state.miningActive ? (state.lang==='en'?"Stop":"توقف") : txt.start;
-            document.getElementById('miningStatus').innerText = state.miningActive ? txt.mining : (state.lang==='en'?"System Idle":"سیستم آماده");
-            document.getElementById('btn-ref').innerText = txt.ref;
-            document.getElementById('btn-wallet').innerText = txt.wallet;
-            document.getElementById('btn-social').innerText = txt.social;
-            
-            document.getElementById('txt-ref-rule').innerHTML = txt.ref_rule;
-            document.getElementById('txt-wallet-desc').innerText = txt.wallet_desc;
-
-            document.body.style.direction = state.lang === 'fa' ? 'rtl' : 'ltr';
-            if(state.wallet) document.getElementById('input-wallet').value = state.wallet;
-            updateReferralStats();
-            updateBalance();
+            // Update Bank Dummy Data
+            document.getElementById('bank-zn').innerText = balance.toFixed(4) + " ZN";
         }
 
+        // --- UI / MODAL LOGIC ---
         function openModal(id) {
-            document.getElementById('modal-'+id).classList.add('open');
-        }
-        function closeModal(id) {
-            document.getElementById('modal-'+id).classList.remove('open');
-        }
-        function copyRef() {
-            navigator.clipboard.writeText(document.getElementById('ref-link').innerText);
-            tg.showAlert("Link Copied!");
+            document.getElementById(id).classList.add('open');
         }
 
-        function saveState() {
-            localStorage.setItem('zeno_v3_state', JSON.stringify(state));
+        function closeAllModals() {
+            document.querySelectorAll('.modal').forEach(m => m.classList.remove('open'));
         }
-        function loadState() {
-            const s = localStorage.getItem('zeno_v3_state');
-            if(s) state = JSON.parse(s);
-        }
+
+        // --- INIT ---
+        window.onload = () => {
+            Telegram.WebApp.ready();
+            Telegram.WebApp.expand();
+            
+            // Set initial positions
+            moveMouse();
+            setTimeout(moveCatToMouse, 1000);
+
+            // Mock Data for "Bank" visualization
+            const mockInvites = 3;
+            document.getElementById('bank-invites').innerText = mockInvites + " Users";
+            // Mock Calc: 1 SAT = 0.5 USD for demo
+            document.getElementById('bank-usd').innerText = (mockInvites * 0.5).toFixed(2);
+        };
 
     </script>
 </body>
