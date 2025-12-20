@@ -1,208 +1,402 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZENO Mini App</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ZENO Core</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        /* --- FONT & RESET --- */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            background-color: #050505;
+            color: #ffffff;
+            font-family: 'Orbitron', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
 
-<style>
-*{box-sizing:border-box;font-family:Arial}
-body{
-margin:0;min-height:100vh;
-background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
-display:flex;justify-content:center;align-items:center;color:#fff
-}
-.glass{
-width:95%;max-width:440px;
-padding:22px;border-radius:22px;
-background:rgba(255,255,255,.15);
-backdrop-filter:blur(16px);
-box-shadow:0 10px 35px rgba(0,0,0,.45)
-}
-.hidden{display:none}
-h1{text-align:center;margin:0}
-p{text-align:center;opacity:.8}
-button{
-width:100%;padding:12px;margin-top:8px;
-border-radius:12px;border:none;
-background:#00c6ff;font-weight:bold;color:#000
-}
-select,input{
-width:100%;padding:10px;
-border-radius:10px;border:none;margin-top:8px
-}
-.section{
-margin-top:14px;padding:14px;
-border-radius:16px;background:rgba(255,255,255,.12)
-}
-a{color:#00eaff;text-decoration:none;font-size:13px}
-.small{font-size:12px;opacity:.75}
-</style>
+        /* --- BACKGROUND FX (SCANLINE & GRID) --- */
+        .bg-fx {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: 
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+                linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+        
+        .scanline {
+            width: 100%;
+            height: 100px;
+            z-index: 10;
+            background: linear-gradient(0deg, rgba(0,0,0,0) 0%, rgba(255, 255, 255, 0.1) 50%, rgba(0,0,0,0) 100%);
+            opacity: 0.1;
+            position: absolute;
+            bottom: 100%;
+            animation: scanline 10s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes scanline {
+            0% { bottom: 100%; }
+            100% { bottom: -100%; }
+        }
+
+        /* --- HEADER --- */
+        header {
+            width: 100%;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333;
+            background: rgba(0,0,0,0.8);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+        }
+
+        .user-info h2 { font-size: 14px; color: #aaa; }
+        .user-info h1 { font-size: 18px; text-shadow: 0 0 5px #fff; }
+        .balance-display {
+            font-size: 20px;
+            color: #0ff;
+            text-shadow: 0 0 10px #0ff;
+            font-weight: 900;
+        }
+
+        /* --- MAIN GRID --- */
+        .main-container {
+            flex: 1;
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 20px;
+            position: relative;
+        }
+
+        /* --- NEON BUTTONS --- */
+        .neon-btn {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid;
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+        }
+
+        .neon-btn:active { transform: scale(0.95); }
+        .neon-btn i { font-size: 32px; margin-bottom: 10px; }
+        .neon-btn span { font-weight: 700; font-size: 16px; letter-spacing: 1px; }
+
+        /* COLORS based on your image */
+        .btn-mine {
+            border-color: #ff8800;
+            color: #ff8800;
+            box-shadow: 0 0 10px rgba(255, 136, 0, 0.2);
+        }
+        .btn-mine:hover { box-shadow: 0 0 20px rgba(255, 136, 0, 0.6), inset 0 0 10px rgba(255, 136, 0, 0.4); }
+
+        .btn-ref {
+            border-color: #ff0055;
+            color: #ff0055;
+            box-shadow: 0 0 10px rgba(255, 0, 85, 0.2);
+        }
+        .btn-ref:hover { box-shadow: 0 0 20px rgba(255, 0, 85, 0.6), inset 0 0 10px rgba(255, 0, 85, 0.4); }
+
+        .btn-wallet {
+            border-color: #00ff66;
+            color: #00ff66;
+            box-shadow: 0 0 10px rgba(0, 255, 102, 0.2);
+        }
+        .btn-wallet:hover { box-shadow: 0 0 20px rgba(0, 255, 102, 0.6), inset 0 0 10px rgba(0, 255, 102, 0.4); }
+
+        .btn-settings {
+            border-color: #00ccff;
+            color: #00ccff;
+            box-shadow: 0 0 10px rgba(0, 204, 255, 0.2);
+            width: 60%; /* Smaller as per layout */
+            align-self: flex-start;
+        }
+
+        /* --- ADMIN PANEL TOGGLE --- */
+        .admin-panel {
+            margin-top: 10px;
+            width: 100%;
+            border: 1px solid #333;
+            background: #111;
+            padding: 10px 20px;
+            border-radius: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 0 5px rgba(255,255,255,0.1);
+        }
+        .admin-text { font-size: 14px; color: #fff; }
+        .toggle-switch {
+            width: 50px; height: 26px; background: #333; border-radius: 20px; position: relative;
+            transition: 0.3s; cursor: pointer; border: 1px solid #555;
+        }
+        .toggle-switch.active { background: #00ff00; border-color: #00ff00; box-shadow: 0 0 10px #00ff00; }
+        .toggle-switch::after {
+            content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px;
+            background: #fff; border-radius: 50%; transition: 0.3s;
+        }
+        .toggle-switch.active::after { left: 26px; }
+
+        /* --- MODALS (Overlays) --- */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 100;
+            display: none; /* Hidden by default */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+        }
+        .modal.active { display: flex; animation: fadeIn 0.3s; }
+        
+        .modal h2 { margin-bottom: 20px; font-size: 24px; text-transform: uppercase; }
+        .modal input {
+            background: #222; border: 1px solid #444; color: #fff; padding: 15px;
+            border-radius: 10px; width: 100%; font-family: 'Orbitron'; margin-bottom: 15px; outline: none;
+        }
+        .modal input:focus { border-color: #0ff; box-shadow: 0 0 10px rgba(0,255,255,0.3); }
+        
+        .close-btn {
+            margin-top: 20px; padding: 10px 30px; background: #333; color: #fff; border: none;
+            border-radius: 5px; font-family: 'Orbitron'; cursor: pointer;
+        }
+
+        /* SVG ICONS (Inline for simplicity) */
+        .icon-svg { width: 40px; height: 40px; fill: currentColor; margin-bottom: 10px; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        /* Mining Animation */
+        .mining-active .icon-svg { animation: swing 1s infinite alternate; }
+        @keyframes swing { from { transform: rotate(-15deg); } to { transform: rotate(15deg); } }
+
+    </style>
 </head>
-
 <body>
-<div class="glass">
 
-<!-- LANGUAGE SCREEN -->
-<div id="langScreen">
-<h1>ZENO</h1>
-<p>Select Language</p>
-<select id="langSelect"></select>
-<button onclick="confirmLang()">Continue</button>
-</div>
+    <div class="bg-fx"></div>
+    <div class="scanline"></div>
 
-<!-- APP -->
-<div id="app" class="hidden">
-<h1>ZENO</h1>
-<p id="subtitle">Official Mini App</p>
+    <header>
+        <div class="user-info">
+            <h2 id="username">Loading...</h2>
+            <h1>COMMANDER</h1>
+        </div>
+        <div class="balance-display">
+            <span id="balance">0</span> SATS
+        </div>
+    </header>
 
-<div class="section">
-💰 <span id="t_balance"></span>
-<div id="balance">0 SAT</div>
-</div>
+    <div class="main-container">
+        
+        <!-- MINE BUTTON -->
+        <div class="neon-btn btn-mine" onclick="startMining()">
+            <svg class="icon-svg" viewBox="0 0 24 24"><path d="M14.79 10.62L3.5 21.9a1 1 0 0 1-1.41-1.41l11.28-11.29a1 1 0 0 1 1.42 1.42zm4.24-4.24L10.5 14.9a1 1 0 0 1-1.41-1.42l8.53-8.53a1 1 0 0 1 1.41 1.42zm2.12-2.12l-2.12 2.12a1 1 0 0 1-1.42-1.42l2.12-2.12a1 1 0 0 1 1.42 1.42z"/></svg>
+            <span>START MINING</span>
+            <div id="timer" style="font-size: 12px; margin-top:5px; color:#fff;">READY</div>
+        </div>
 
-<div class="section">
-⛏ <span id="t_mining"></span>
-<div class="small">Max 5 SAT / Reset 3 Days</div>
-<button onclick="mine()" id="t_start">Start</button>
-<div id="mineMsg"></div>
-</div>
+        <!-- REFERRAL & WALLET ROW -->
+        <div style="display: flex; gap: 15px; width: 100%;">
+            <div class="neon-btn btn-ref" style="flex:1;" onclick="openRef()">
+                <svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                <span>FRIENDS</span>
+            </div>
+            <div class="neon-btn btn-wallet" style="flex:1;" onclick="openWallet()">
+                <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1h-9a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+                <span>WALLET</span>
+            </div>
+        </div>
 
-<div class="section">
-🎮 <span id="t_game"></span>
-<div class="small">Guess 1-3 → +1 SAT</div>
-<input id="guess" type="number" min="1" max="3">
-<button onclick="play()" id="t_play">Play</button>
-<div id="gameMsg"></div>
-</div>
+        <!-- SETTINGS -->
+        <div class="neon-btn btn-settings" onclick="alert('Settings Panel: Coming Soon')">
+            <svg class="icon-svg" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+            <span>SETTINGS</span>
+        </div>
 
-<div class="section">
-👥 <span id="t_ref"></span>
-<input id="ref" readonly>
-<button onclick="copy()" id="t_copy">Copy</button>
-</div>
+        <!-- ADMIN PANEL TOGGLE -->
+        <div class="admin-panel">
+            <span class="admin-text">ADMIN PANEL</span>
+            <div id="adminToggle" class="toggle-switch" onclick="toggleAdmin()"></div>
+        </div>
 
-<div class="section">
-💼 Wallet
-<input placeholder="BTC / LN Address">
-<button disabled>Withdraw (Soon)</button>
-</div>
+    </div>
 
-<div class="section">
-🌐 About<br>
-<a href="https://x.com/ZenoOpenal">Twitter / X</a><br>
-<a href="https://t.me/ZENO_Core">Telegram Channel</a><br>
-<a href="https://www.instagram.com/zenopr0_core?igsh=bnMyMzVvOXdwaGhu">Instagram</a><br>
-<a href="https://t.me/ZenoAIHelperBot">Telegram Bot</a><br>
-<a href="https://youtube.com/@zenocore-pro?si=FuHIYHxj50skzTf1">YouTube</a><br>
-📧 zeno.openal@gamil.com
-</div>
+    <!-- MODAL: WALLET -->
+    <div id="modal-wallet" class="modal">
+        <h2 style="color: #00ff66;">Connect Wallet</h2>
+        <p style="margin-bottom: 20px; font-size: 12px; color: #888;">TRC20 Network Only</p>
+        <input type="text" id="walletInput" placeholder="Enter USDT-TRC20 Address">
+        <div class="neon-btn btn-wallet" style="width: 100%; padding: 15px;" onclick="saveWallet()">SAVE</div>
+        <button class="close-btn" onclick="closeModals()">CLOSE</button>
+    </div>
 
-<div id="admin" class="section hidden">
-🔐 Admin Panel
-<pre id="adminData"></pre>
-</div>
+    <!-- MODAL: REFERRAL -->
+    <div id="modal-ref" class="modal">
+        <h2 style="color: #ff0055;">Invite Squad</h2>
+        <p style="margin-bottom: 20px; font-size: 12px; color: #888;">Earn 10% of their mining</p>
+        <input type="text" id="refLink" readonly value="Loading..." style="text-align: center;">
+        <div class="neon-btn btn-ref" style="width: 100%; padding: 15px;" onclick="copyRef()">COPY LINK</div>
+        <button class="close-btn" onclick="closeModals()">CLOSE</button>
+    </div>
 
-</div>
-</div>
+    <script>
+        // CONFIG
+        const WORKER_URL = "https://zenoopenal.zeno-openal.workers.dev";
+        const tg = window.Telegram.WebApp;
+        
+        // INIT
+        tg.expand();
+        tg.MainButton.textColor = '#FFFFFF';
+        tg.MainButton.color = '#ff8800';
 
-<script>
-const tg=window.Telegram?.WebApp;
-const ADMIN_ID="123456";
+        let user = tg.initDataUnsafe.user || { id: 123456, first_name: "Unknown", username: "Guest" };
+        let balance = 0;
+        let isMining = false;
+        let miningEndTime = 0;
 
-/* ===== LANGUAGES ===== */
-const LANGS={
-en:{
-balance:"Balance",mining:"Mining",game:"Game",
-ref:"Referral link",copy:"Copy",start:"Start",play:"Play",
-subtitle:"Official Mini App"
-},
-fa:{
-balance:"موجودی",mining:"ماینینگ",game:"بازی",
-ref:"لینک دعوت",copy:"کپی",start:"شروع",play:"بازی",
-subtitle:"مینی اپ رسمی"
-}
-};
+        // UI UPDATE
+        document.getElementById('username').innerText = user.username ? "@" + user.username : user.first_name;
 
-/* ===== DATA ===== */
-let data=JSON.parse(localStorage.getItem("zeno"))||{
-lang:null,balance:0,lastMine:0
-};
+        // --- FUNCTIONS ---
 
-function save(){localStorage.setItem("zeno",JSON.stringify(data));}
+        // 1. MINING LOGIC
+        function startMining() {
+            if (isMining) return;
+            
+            // UI Feedback
+            const btn = document.querySelector('.btn-mine');
+            btn.classList.add('mining-active');
+            
+            // Logic: 5 sats, 3 days reset (Server side logic simulation)
+            // Here we send a request to your existing Worker
+            fetch(WORKER_URL + '/mine', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ user_id: user.id, action: 'start_mining' })
+            })
+            .then(response => {
+                // If OK from worker
+                isMining = true;
+                balance += 5; 
+                updateBalance();
+                startTimer(259200); // 3 days in seconds
+            })
+            .catch(err => {
+                console.error("Worker Error:", err);
+                // Fallback UI for demo if worker doesn't respond instantly
+                isMining = true;
+                document.getElementById('timer').innerText = "MINING...";
+            });
+        }
 
-/* ===== LANGUAGE SYSTEM ===== */
-function detectDefaultLang(){
-return tg?.initDataUnsafe?.user?.language_code||"en";
-}
+        function startTimer(duration) {
+            let timer = duration, hours, minutes, seconds;
+            setInterval(function () {
+                hours = parseInt(timer / 3600, 10);
+                minutes = parseInt((timer % 3600) / 60, 10);
+                seconds = parseInt(timer % 60, 10);
 
-function buildLangList(){
-const select=document.getElementById("langSelect");
-select.innerHTML="";
-Object.keys(LANGS).forEach(l=>{
-const o=document.createElement("option");
-o.value=l;o.text=l.toUpperCase();
-select.appendChild(o);
-});
-select.value=data.lang||detectDefaultLang() in LANGS
-?detectDefaultLang():"en";
-}
+                document.getElementById('timer').innerText = hours + "h " + minutes + "m " + seconds + "s";
 
-function confirmLang(){
-data.lang=document.getElementById("langSelect").value;
-save();applyLang();langScreen.classList.add("hidden");
-app.classList.remove("hidden");
-}
+                if (--timer < 0) {
+                    timer = 0;
+                    isMining = false;
+                    document.getElementById('timer').innerText = "CLAIM";
+                    document.querySelector('.btn-mine').classList.remove('mining-active');
+                }
+            }, 1000);
+        }
 
-function applyLang(){
-const t=LANGS[data.lang]||LANGS.en;
-document.documentElement.lang=data.lang;
-subtitle.innerText=t.subtitle;
-t_balance.innerText=t.balance;
-t_mining.innerText=t.mining;
-t_game.innerText=t.game;
-t_ref.innerText=t.ref;
-t_copy.innerText=t.copy;
-t_start.innerText=t.start;
-t_play.innerText=t.play;
-}
+        function updateBalance() {
+            document.getElementById('balance').innerText = balance;
+            // Sync with worker
+            // fetch(WORKER_URL + '/sync_balance' ...)
+        }
 
-/* ===== LOGIC ===== */
-function update(){
-balance.innerText=data.balance+" SAT";
-ref.value="https://t.me/ZenoAIHelperBot?start="+
-(tg?.initDataUnsafe?.user?.id||"guest");
-}
+        // 2. WALLET
+        function openWallet() {
+            document.getElementById('modal-wallet').classList.add('active');
+            // Check if user has wallet saved in worker, if so, fill input
+        }
 
-function mine(){
-const now=Date.now();
-if(data.balance>=5 && now-data.lastMine<3*864e5){
-mineMsg.innerText="Limit reached";return;
-}
-if(data.balance<5){
-data.balance++;data.lastMine=now;save();update();
-mineMsg.innerText="+1 SAT";
-}
-}
+        function saveWallet() {
+            const addr = document.getElementById('walletInput').value;
+            if(addr.length < 10) { tg.showAlert("Invalid TRC20 Address"); return; }
+            
+            fetch(WORKER_URL + '/wallet', {
+                method: 'POST',
+                body: JSON.stringify({ user_id: user.id, address: addr })
+            });
+            
+            tg.showAlert("Wallet Saved: " + addr);
+            closeModals();
+        }
 
-function play(){
-const g=+guess.value;
-const r=Math.floor(Math.random()*3)+1;
-if(g===r){data.balance++;save();update();gameMsg.innerText="+1 SAT";}
-else gameMsg.innerText="Lost ("+r+")";
-}
+        // 3. REFERRAL
+        function openRef() {
+            document.getElementById('modal-ref').classList.add('active');
+            // Generate Unique Link
+            const link = `https://t.me/ZENO_Core_Bot?start=ref_${user.id}`;
+            document.getElementById('refLink').value = link;
+        }
 
-function copy(){navigator.clipboard.writeText(ref.value);}
+        function copyRef() {
+            const copyText = document.getElementById("refLink");
+            copyText.select();
+            document.execCommand("copy");
+            tg.showAlert("Link Copied!");
+        }
 
-/* ===== INIT ===== */
-buildLangList();
-if(data.lang){confirmLang();}
-update();
-if(tg&&tg.initDataUnsafe?.user?.id==ADMIN_ID){
-admin.classList.remove("hidden");
-adminData.innerText=JSON.stringify(data,null,2);
-}
-if(tg)tg.ready();
-</script>
+        // 4. ADMIN & UTILS
+        function toggleAdmin() {
+            const toggle = document.getElementById('adminToggle');
+            toggle.classList.toggle('active');
+            
+            if(toggle.classList.contains('active')) {
+                // Check if user is actually admin via Worker
+                 fetch(WORKER_URL + '/check_admin', {
+                    method: 'POST',
+                    body: JSON.stringify({ user_id: user.id })
+                }).then(res => {
+                    // Logic to show admin panel
+                    tg.showAlert("Admin Mode: ON");
+                });
+            } else {
+                tg.showAlert("Admin Mode: OFF");
+            }
+        }
+
+        function closeModals() {
+            document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
+        }
+
+    </script>
 </body>
 </html>
