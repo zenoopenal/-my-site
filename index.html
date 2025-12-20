@@ -29,64 +29,55 @@
             justify-content: center;
         }
 
-        /* --- 1. INTRO LAYER (Clean Warp Speed) --- */
+        /* --- 1. VIDEO INTRO LAYER --- */
         #intro-layer {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: #fff;
+            background: #000; /* Black bg for video */
             z-index: 9999;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            transition: opacity 0.5s ease;
+            justify-content: flex-end; /* Button at bottom */
+            transition: opacity 0.8s ease;
         }
 
-        #warp-canvas {
+        #bg-video {
             position: absolute;
-            top: 0; left: 0;
+            top: 50%; left: 50%;
             width: 100%; height: 100%;
-            opacity: 0.3;
+            object-fit: cover;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+            opacity: 0.6; /* Dimmed before start */
+            transition: opacity 0.5s;
         }
 
-        .logo-wrap {
+        .overlay-content {
             z-index: 10;
-            position: relative;
+            position: absolute;
+            bottom: 80px; /* Position from bottom */
             text-align: center;
-        }
-
-        .main-title {
-            font-size: 3rem;
-            font-weight: 900;
-            letter-spacing: -2px;
-            margin: 0;
-            color: #000;
-        }
-
-        .sub-tag {
-            font-size: 0.8rem;
-            color: #999;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            margin-top: 5px;
+            width: 100%;
+            transition: opacity 0.5s;
         }
 
         #start-btn {
-            z-index: 10;
-            margin-top: 60px;
-            background: #000;
-            color: #fff;
+            background: rgba(255, 255, 255, 0.95);
+            color: #000;
             border: none;
-            padding: 16px 40px;
-            font-size: 14px;
-            font-weight: 600;
+            padding: 16px 50px;
+            font-size: 16px;
+            font-weight: 800;
             letter-spacing: 1px;
             border-radius: 50px;
             cursor: pointer;
-            transition: transform 0.2s;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            transition: transform 0.2s, background 0.3s;
+            text-transform: uppercase;
         }
-        #start-btn:active { transform: scale(0.95); }
+        #start-btn:active { transform: scale(0.92); background: #fff; }
 
         /* --- 2. MAIN APP (Minimalist Layout) --- */
         #app-layer {
@@ -104,9 +95,10 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            border-bottom: 1px solid #f5f5f5;
         }
-        .header-logo { font-weight: 900; font-size: 18px; letter-spacing: -1px; }
-        .user-badge { font-size: 12px; color: #999; background: #f5f5f5; padding: 4px 10px; border-radius: 20px; }
+        .header-logo { font-weight: 900; font-size: 20px; letter-spacing: -1px; }
+        .user-badge { font-size: 12px; color: #999; background: #f5f5f5; padding: 6px 12px; border-radius: 20px; }
 
         /* CONTENT AREA */
         .content-area {
@@ -115,7 +107,7 @@
             display: flex;
             flex-direction: column;
             position: relative;
-            overflow-y: auto; /* Allow scrolling for long lists */
+            overflow-y: auto;
         }
 
         /* VIEWS & ANIMATIONS */
@@ -123,20 +115,20 @@
             display: none;
             flex-direction: column;
             height: 100%;
-            animation: slideUp 0.4s ease-out;
+            animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .view-section.active { display: flex; }
 
         @keyframes slideUp {
-            from { opacity: 0; transform: translateY(20px); }
+            from { opacity: 0; transform: translateY(30px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
         /* TYPOGRAPHY */
-        h2 { font-size: 24px; font-weight: 800; margin: 0 0 8px 0; letter-spacing: -0.5px; }
-        p.desc { font-size: 14px; color: var(--text-secondary); margin: 0 0 30px 0; line-height: 1.5; }
+        h2 { font-size: 26px; font-weight: 800; margin: 0 0 10px 0; letter-spacing: -0.5px; }
+        p.desc { font-size: 15px; color: var(--text-secondary); margin: 0 0 30px 0; line-height: 1.6; }
 
-        /* LANGUAGE LIST (Minimal Grid) */
+        /* LANGUAGE LIST */
         .lang-list {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -144,77 +136,79 @@
             padding-bottom: 40px;
         }
         .lang-btn {
-            background: #f9f9f9;
-            border: 1px solid transparent;
-            border-radius: 12px;
-            padding: 12px;
+            background: #fcfcfc;
+            border: 1px solid #eee;
+            border-radius: 14px;
+            padding: 14px;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             cursor: pointer;
             transition: all 0.2s;
         }
         .lang-btn:active { background: #eee; transform: scale(0.98); }
-        .lang-btn span { font-size: 13px; font-weight: 600; }
-        .lang-btn.selected { background: #000; color: #fff; }
+        .lang-btn span { font-size: 14px; font-weight: 600; }
+        .lang-btn.selected { background: #000; color: #fff; border-color: #000; }
 
         /* BUTTONS */
         .primary-btn {
             background: #000;
             color: #fff;
             width: 100%;
-            padding: 18px;
+            padding: 20px;
             border: none;
-            border-radius: 16px;
+            border-radius: 18px;
             font-size: 16px;
             font-weight: 600;
             margin-top: auto;
             cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
         }
-        .primary-btn:disabled { background: #ccc; cursor: default; }
+        .primary-btn:disabled { background: #e0e0e0; color: #aaa; cursor: default; box-shadow: none; }
         .primary-btn.success { background: var(--success); }
 
         /* DASHBOARD CARDS */
         .stat-card {
-            border: 1px solid var(--border);
-            border-radius: 20px;
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 24px;
             padding: 30px;
             text-align: center;
             margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
         }
-        .balance-num { font-size: 40px; font-weight: 900; letter-spacing: -1px; margin: 10px 0; }
-        .label { font-size: 11px; text-transform: uppercase; color: #999; letter-spacing: 1px; }
+        .balance-num { font-size: 42px; font-weight: 900; letter-spacing: -1.5px; margin: 15px 0; }
+        .label { font-size: 12px; text-transform: uppercase; color: #aaa; letter-spacing: 1px; font-weight: 600; }
 
         .mining-row {
             display: flex;
             align-items: center;
             gap: 15px;
-            padding: 15px;
-            background: #fcfcfc;
-            border-radius: 16px;
-            border: 1px solid var(--border);
+            padding: 18px;
+            background: #f9f9f9;
+            border-radius: 18px;
+            border: 1px solid transparent;
         }
-        .status-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; box-shadow: 0 0 10px var(--success); }
+        .status-dot { width: 10px; height: 10px; background: var(--success); border-radius: 50%; box-shadow: 0 0 10px rgba(39, 174, 96, 0.4); }
 
     </style>
 </head>
 <body>
 
-    <!-- AUDIO SYSTEM -->
-    <audio id="audio-intro" src="https://assets.mixkit.co/sfx/preview/mixkit-cinematic-mystery-trailer-opening-hit-2453.mp3"></audio>
-    <audio id="audio-click" src="https://assets.mixkit.co/sfx/preview/mixkit-modern-technology-select-3124.mp3"></audio>
-
-    <!-- INTRO -->
+    <!-- 1. INTRO LAYER (VIDEO) -->
     <div id="intro-layer">
-        <canvas id="warp-canvas"></canvas>
-        <div class="logo-wrap">
-            <h1 class="main-title">ZENO CORE</h1>
-            <div class="sub-tag">FUTURE FINANCE</div>
+        <!-- VIDEO FILE: A cool futuristic tech background video -->
+        <video id="bg-video" playsinline loop muted>
+            <source src="https://cdn.pixabay.com/video/2023/10/26/186673-878456488_large.mp4" type="video/mp4">
+            Your browser does not support video.
+        </video>
+        
+        <div class="overlay-content" id="start-overlay">
+            <button id="start-btn">START</button>
         </div>
-        <button id="start-btn">START</button>
     </div>
 
-    <!-- APP CONTAINER -->
+    <!-- 2. APP CONTAINER -->
     <div id="app-layer">
         <div class="app-header">
             <div class="header-logo">ZENO.</div>
@@ -223,13 +217,11 @@
 
         <div class="content-area">
             
-            <!-- STEP 1: LANGUAGE (FULL 12 LANGUAGES) -->
+            <!-- STEP 1: LANGUAGE -->
             <div id="view-lang" class="view-section active">
                 <h2>Select Language</h2>
-                <p class="desc">Choose your preferred interface language.</p>
-                <div class="lang-list" id="lang-container">
-                    <!-- Generated by JS -->
-                </div>
+                <p class="desc">Choose your interface language.</p>
+                <div class="lang-list" id="lang-container"></div>
             </div>
 
             <!-- STEP 2: VERIFY -->
@@ -238,8 +230,8 @@
                 <p class="desc" id="txt-verify-sub">Security check required.</p>
 
                 <div style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center;">
-                    <div style="font-size:60px; margin-bottom:20px;">🛡️</div>
-                    <p style="text-align:center; font-size:13px; color:#666; max-width:250px;" id="txt-verify-body">
+                    <div style="font-size:70px; margin-bottom:25px; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.1));">🛡️</div>
+                    <p style="text-align:center; font-size:14px; color:#666; max-width:280px; line-height: 1.6;" id="txt-verify-body">
                         To activate mining, you must join the official channel.
                     </p>
                 </div>
@@ -257,43 +249,67 @@
                 <div class="mining-row">
                     <div class="status-dot"></div>
                     <div>
-                        <div style="font-weight:700; font-size:14px;">Mining Active</div>
-                        <div style="font-size:12px; color:#999;">Speed: 1.2 ZN/h</div>
+                        <div style="font-weight:700; font-size:15px; color:#333;">Mining Active</div>
+                        <div style="font-size:13px; color:#999;">Speed: 1.2 ZN/h</div>
                     </div>
                 </div>
 
-                <div style="margin-top:auto; text-align:center; font-size:11px; color:#ccc;">
-                    ZENO CORE PROTOCOL v1.0
+                <div style="margin-top:auto; text-align:center; font-size:11px; color:#ccc; padding-top:20px;">
+                    ZENO CORE PROTOCOL v2.0
                 </div>
             </div>
 
         </div>
     </div>
 
+    <!-- CLICK AUDIO -->
+    <audio id="audio-click" src="https://assets.mixkit.co/sfx/preview/mixkit-modern-technology-select-3124.mp3"></audio>
+
     <script>
         const tg = window.Telegram.WebApp;
         tg.expand();
 
-        // --- 1. AUDIO & INTRO ---
+        // --- 1. VIDEO & INTRO LOGIC ---
         const startBtn = document.getElementById('start-btn');
         const introLayer = document.getElementById('intro-layer');
+        const overlay = document.getElementById('start-overlay');
+        const bgVideo = document.getElementById('bg-video');
         const appLayer = document.getElementById('app-layer');
-        const audioIntro = document.getElementById('audio-intro');
         const audioClick = document.getElementById('audio-click');
 
-        startBtn.addEventListener('click', () => {
-            audioIntro.volume = 1.0;
-            audioIntro.play().catch(e => console.log("Audio Error:", e));
+        // Start playing muted initially (Browser policy friendly)
+        bgVideo.play().catch(e => console.log("Autoplay blocked, waiting for click."));
 
-            startBtn.style.transform = "scale(0.9)";
+        startBtn.addEventListener('click', () => {
+            // Unmute and Restart Video on Click
+            bgVideo.muted = false;
+            bgVideo.currentTime = 0;
+            bgVideo.volume = 1.0;
+            bgVideo.style.opacity = "1"; // Full brightness
+            
+            // Play video sound
+            bgVideo.play();
+            
+            // Hide button immediately
+            overlay.style.opacity = "0";
+            overlay.style.pointerEvents = "none";
+
+            // Wait for video to finish (or just a few seconds if looped)
+            // Assuming the video is short (e.g., 5-8 seconds)
             setTimeout(() => {
-                introLayer.style.opacity = 0;
-                setTimeout(() => {
-                    introLayer.style.display = 'none';
-                    appLayer.style.display = 'flex';
-                }, 500);
-            }, 1000); 
+                transitionToApp();
+            }, 6000); // 6 Seconds duration before entering app automatically
         });
+
+        function transitionToApp() {
+            introLayer.style.opacity = 0;
+            setTimeout(() => {
+                introLayer.style.display = 'none';
+                appLayer.style.display = 'flex';
+                // Pause video to save resources
+                bgVideo.pause();
+            }, 800);
+        }
 
         function playClick() {
             audioClick.currentTime = 0;
@@ -301,57 +317,7 @@
             if(tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
         }
 
-
-        // --- 2. WARP ANIMATION ---
-        const canvas = document.getElementById('warp-canvas');
-        const ctx = canvas.getContext('2d');
-        let width, height;
-        
-        function resize() {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resize);
-        resize();
-
-        const stars = [];
-        for(let i=0; i<100; i++) {
-            stars.push({
-                x: Math.random() * width - width/2,
-                y: Math.random() * height - height/2,
-                z: Math.random() * width
-            });
-        }
-
-        function animateWarp() {
-            ctx.fillStyle = '#fff';
-            ctx.fillRect(0,0,width,height);
-            ctx.fillStyle = '#000';
-            
-            stars.forEach(star => {
-                star.z -= 10;
-                if(star.z <= 0) {
-                    star.z = width;
-                    star.x = Math.random() * width - width/2;
-                    star.y = Math.random() * height - height/2;
-                }
-                const k = 128.0 / star.z;
-                const px = star.x * k + width/2;
-                const py = star.y * k + height/2;
-                
-                if(px >= 0 && px <= width && py >= 0 && py <= height) {
-                    const size = (1 - star.z / width) * 3;
-                    ctx.beginPath();
-                    ctx.arc(px, py, size, 0, Math.PI*2);
-                    ctx.fill();
-                }
-            });
-            requestAnimationFrame(animateWarp);
-        }
-        animateWarp();
-
-
-        // --- 3. FULL LANGUAGE LIST (12 LANGUAGES) ---
+        // --- 2. LANGUAGE DATA ---
         const translations = {
             en: { head: "Verification", sub: "Security check required", body: "To activate mining, you must join the official channel.", btn1: "Join Channel", btn2: "Check Status", bal: "Total Balance" },
             fa: { head: "تایید هویت", sub: "بررسی امنیتی الزامی است", body: "برای فعال‌سازی ماینینگ، باید عضو کانال رسمی شوید.", btn1: "عضویت در کانال", btn2: "بررسی وضعیت", bal: "موجودی کل" },
@@ -410,7 +376,7 @@
                 document.getElementById('txt-bal-lbl').innerText = t.bal;
             }
 
-            // Direction Logic (Persian & Arabic)
+            // Direction Logic
             if(code === 'fa' || code === 'ar') {
                 document.body.style.direction = 'rtl';
                 document.body.style.fontFamily = "'Vazirmatn', sans-serif";
@@ -440,8 +406,9 @@
                 btn.style.background = "#333";
                 vState = 1;
             } else {
-                // Check
+                // Fake Load
                 btn.innerText = "...";
+                btn.disabled = true;
                 setTimeout(() => {
                     btn.classList.add('success');
                     btn.innerText = "✓";
@@ -449,10 +416,10 @@
                         document.getElementById('view-verify').classList.remove('active');
                         setTimeout(() => document.getElementById('view-dash').classList.add('active'), 100);
                     }, 800);
-                }, 1200);
+                }, 1500);
             }
         }
-
     </script>
 </body>
-</html>
+    </html>
+    
