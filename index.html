@@ -3,398 +3,566 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ZENO Core</title>
+    <title>ZENO | AI Mining</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
-        /* --- FONT & RESET --- */
-        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
-        
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap');
+
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --accent: #00cec9;
+            --glass-bg: rgba(255, 255, 255, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.8);
+            --text-dark: #2d3436;
+            --text-light: #636e72;
+        }
+
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        
+
         body {
-            background-color: #050505;
-            color: #ffffff;
-            font-family: 'Orbitron', sans-serif;
-            overflow: hidden;
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            background-image: url('https://img.freepik.com/free-vector/gradient-grainy-gradient-texture-wallpaper_23-2148974619.jpg'); /* Soft purple gradient placeholder */
+            background-size: cover;
             height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: var(--text-dark);
+        }
+
+        /* --- LOCK SCREEN (CHANNEL JOIN) --- */
+        #lock-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.95); z-index: 9999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; padding: 30px;
+            backdrop-filter: blur(20px);
+        }
+
+        /* --- MAIN GLASS PANEL --- */
+        .app-container {
+            width: 100%; height: 100%;
+            display: flex; flex-direction: column;
+            padding: 20px;
+            position: relative;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            padding: 20px;
+            flex: 1;
             display: flex;
             flex-direction: column;
             align-items: center;
-        }
-
-        /* --- BACKGROUND FX (SCANLINE & GRID) --- */
-        .bg-fx {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            z-index: -1;
-            background: 
-                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
-                linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
-            background-size: 100% 2px, 3px 100%;
-            pointer-events: none;
-        }
-        
-        .scanline {
-            width: 100%;
-            height: 100px;
-            z-index: 10;
-            background: linear-gradient(0deg, rgba(0,0,0,0) 0%, rgba(255, 255, 255, 0.1) 50%, rgba(0,0,0,0) 100%);
-            opacity: 0.1;
-            position: absolute;
-            bottom: 100%;
-            animation: scanline 10s linear infinite;
-            pointer-events: none;
-        }
-
-        @keyframes scanline {
-            0% { bottom: 100%; }
-            100% { bottom: -100%; }
+            overflow-y: auto;
         }
 
         /* --- HEADER --- */
-        header {
-            width: 100%;
-            padding: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #333;
-            background: rgba(0,0,0,0.8);
-            box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+        .header { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .logo-text { font-size: 24px; font-weight: 700; color: var(--primary); letter-spacing: -1px; }
+        
+        .lang-btn {
+            background: #fff; padding: 6px 14px; border-radius: 20px;
+            font-size: 12px; font-weight: 700; color: var(--primary);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05); cursor: pointer;
         }
 
-        .user-info h2 { font-size: 14px; color: #aaa; }
-        .user-info h1 { font-size: 18px; text-shadow: 0 0 5px #fff; }
-        .balance-display {
-            font-size: 20px;
-            color: #0ff;
-            text-shadow: 0 0 10px #0ff;
-            font-weight: 900;
-        }
+        /* --- BALANCE --- */
+        .balance-box { text-align: center; margin-bottom: 30px; }
+        .balance-title { font-size: 14px; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; }
+        .balance-value { font-size: 48px; font-weight: 700; color: var(--text-dark); line-height: 1.1; }
+        .currency { font-size: 18px; color: var(--primary); vertical-align: top; margin-left: 5px; }
 
-        /* --- MAIN GRID --- */
-        .main-container {
-            flex: 1;
-            width: 100%;
-            max-width: 400px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            gap: 20px;
+        /* --- MINING GRAPHIC (RIG) --- */
+        .mining-visual {
+            width: 160px; height: 160px;
+            margin: 0 auto 30px;
             position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        /* The Chips/Extraction Visual */
+        .rig-circle {
+            width: 100%; height: 100%; border-radius: 50%;
+            border: 8px solid rgba(108, 92, 231, 0.1);
+            position: absolute;
+        }
+        .rig-spinner {
+            width: 100%; height: 100%; border-radius: 50%;
+            border: 8px solid transparent;
+            border-top-color: var(--primary);
+            position: absolute;
+            animation: spin 3s linear infinite;
+            display: none; /* Hidden until active */
+        }
+        .chip-icon {
+            font-size: 50px; color: #dfe6e9;
+            transition: 0.3s;
+        }
+        
+        .mining-visual.active .chip-icon { color: var(--primary); transform: scale(1.1); filter: drop-shadow(0 0 10px rgba(108, 92, 231, 0.5)); }
+        .mining-visual.active .rig-spinner { display: block; }
+        
+        .status-badge {
+            margin-top: 15px;
+            background: #dfe6e9; color: #636e72;
+            padding: 5px 15px; border-radius: 12px; font-size: 12px; font-weight: 600;
+        }
+        .mining-visual.active + .status-badge {
+            background: rgba(108, 92, 231, 0.15); color: var(--primary);
+            animation: pulse 2s infinite;
         }
 
-        /* --- NEON BUTTONS --- */
-        .neon-btn {
-            background: rgba(0, 0, 0, 0.6);
-            border: 2px solid;
-            border-radius: 15px;
-            padding: 20px;
+        /* --- GRID MENU --- */
+        .menu-grid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: auto;
+        }
+
+        .menu-item {
+            background: rgba(255,255,255,0.7);
+            padding: 15px;
+            border-radius: 20px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            gap: 10px;
             cursor: pointer;
-            transition: all 0.2s ease;
-            position: relative;
-            overflow: hidden;
-            backdrop-filter: blur(5px);
+            transition: 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
         }
+        .menu-item:active { transform: scale(0.96); }
+        
+        .icon-box {
+            width: 45px; height: 45px;
+            border-radius: 14px;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 20px; color: #fff;
+        }
+        
+        /* Gradients for buttons */
+        .bg-mining { background: linear-gradient(135deg, #a8c0ff 0%, #3f2b96 100%); }
+        .bg-ref { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%); }
+        .bg-wallet { background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%); }
+        .bg-social { background: linear-gradient(135deg, #fccb90 0%, #d57eeb 100%); }
 
-        .neon-btn:active { transform: scale(0.95); }
-        .neon-btn i { font-size: 32px; margin-bottom: 10px; }
-        .neon-btn span { font-weight: 700; font-size: 16px; letter-spacing: 1px; }
+        .menu-label { font-size: 13px; font-weight: 600; color: var(--text-dark); }
 
-        /* COLORS based on your image */
-        .btn-mine {
-            border-color: #ff8800;
-            color: #ff8800;
-            box-shadow: 0 0 10px rgba(255, 136, 0, 0.2);
-        }
-        .btn-mine:hover { box-shadow: 0 0 20px rgba(255, 136, 0, 0.6), inset 0 0 10px rgba(255, 136, 0, 0.4); }
-
-        .btn-ref {
-            border-color: #ff0055;
-            color: #ff0055;
-            box-shadow: 0 0 10px rgba(255, 0, 85, 0.2);
-        }
-        .btn-ref:hover { box-shadow: 0 0 20px rgba(255, 0, 85, 0.6), inset 0 0 10px rgba(255, 0, 85, 0.4); }
-
-        .btn-wallet {
-            border-color: #00ff66;
-            color: #00ff66;
-            box-shadow: 0 0 10px rgba(0, 255, 102, 0.2);
-        }
-        .btn-wallet:hover { box-shadow: 0 0 20px rgba(0, 255, 102, 0.6), inset 0 0 10px rgba(0, 255, 102, 0.4); }
-
-        .btn-settings {
-            border-color: #00ccff;
-            color: #00ccff;
-            box-shadow: 0 0 10px rgba(0, 204, 255, 0.2);
-            width: 60%; /* Smaller as per layout */
-            align-self: flex-start;
-        }
-
-        /* --- ADMIN PANEL TOGGLE --- */
-        .admin-panel {
-            margin-top: 10px;
-            width: 100%;
-            border: 1px solid #333;
-            background: #111;
-            padding: 10px 20px;
-            border-radius: 50px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 0 5px rgba(255,255,255,0.1);
-        }
-        .admin-text { font-size: 14px; color: #fff; }
-        .toggle-switch {
-            width: 50px; height: 26px; background: #333; border-radius: 20px; position: relative;
-            transition: 0.3s; cursor: pointer; border: 1px solid #555;
-        }
-        .toggle-switch.active { background: #00ff00; border-color: #00ff00; box-shadow: 0 0 10px #00ff00; }
-        .toggle-switch::after {
-            content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px;
-            background: #fff; border-radius: 50%; transition: 0.3s;
-        }
-        .toggle-switch.active::after { left: 26px; }
-
-        /* --- MODALS (Overlays) --- */
+        /* --- MODALS (Bottom Sheet) --- */
         .modal {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.95);
-            z-index: 100;
-            display: none; /* Hidden by default */
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            text-align: center;
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 0;
+            background: #fff; border-radius: 30px 30px 0 0;
+            z-index: 100; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden; box-shadow: 0 -10px 40px rgba(0,0,0,0.1);
         }
-        .modal.active { display: flex; animation: fadeIn 0.3s; }
+        .modal.open { height: 75vh; }
         
-        .modal h2 { margin-bottom: 20px; font-size: 24px; text-transform: uppercase; }
-        .modal input {
-            background: #222; border: 1px solid #444; color: #fff; padding: 15px;
-            border-radius: 10px; width: 100%; font-family: 'Orbitron'; margin-bottom: 15px; outline: none;
-        }
-        .modal input:focus { border-color: #0ff; box-shadow: 0 0 10px rgba(0,255,255,0.3); }
+        .modal-header { padding: 25px; display: flex; justify-content: space-between; align-items: center; }
+        .modal-title { font-size: 20px; font-weight: 700; color: var(--text-dark); }
+        .close-btn { background: #f1f2f6; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
         
-        .close-btn {
-            margin-top: 20px; padding: 10px 30px; background: #333; color: #fff; border: none;
-            border-radius: 5px; font-family: 'Orbitron'; cursor: pointer;
+        .modal-body { padding: 0 25px 25px; overflow-y: auto; height: calc(100% - 80px); }
+
+        .info-card { background: #f8f9fa; padding: 15px; border-radius: 15px; margin-bottom: 15px; }
+        .info-label { font-size: 12px; color: var(--text-light); margin-bottom: 5px; }
+        .info-value { font-size: 16px; font-weight: 600; color: var(--text-dark); word-break: break-all; }
+
+        .action-btn {
+            width: 100%; padding: 16px; border: none; border-radius: 16px;
+            background: var(--primary); color: #fff; font-size: 16px; font-weight: 600;
+            margin-top: 15px; cursor: pointer; box-shadow: 0 5px 15px rgba(108, 92, 231, 0.3);
         }
 
-        /* SVG ICONS (Inline for simplicity) */
-        .icon-svg { width: 40px; height: 40px; fill: currentColor; margin-bottom: 10px; }
+        /* Social Links List */
+        .social-link {
+            display: flex; align-items: center; padding: 12px;
+            background: #fff; border: 1px solid #eee; border-radius: 12px;
+            margin-bottom: 10px; text-decoration: none; color: var(--text-dark);
+            transition: 0.2s;
+        }
+        .social-link:hover { transform: translateX(5px); border-color: var(--primary); }
+        .social-link i { width: 30px; color: var(--primary); font-size: 18px; }
 
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        
-        /* Mining Animation */
-        .mining-active .icon-svg { animation: swing 1s infinite alternate; }
-        @keyframes swing { from { transform: rotate(-15deg); } to { transform: rotate(15deg); } }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
 
     </style>
 </head>
 <body>
 
-    <div class="bg-fx"></div>
-    <div class="scanline"></div>
-
-    <header>
-        <div class="user-info">
-            <h2 id="username">Loading...</h2>
-            <h1>COMMANDER</h1>
-        </div>
-        <div class="balance-display">
-            <span id="balance">0</span> SATS
-        </div>
-    </header>
-
-    <div class="main-container">
-        
-        <!-- MINE BUTTON -->
-        <div class="neon-btn btn-mine" onclick="startMining()">
-            <svg class="icon-svg" viewBox="0 0 24 24"><path d="M14.79 10.62L3.5 21.9a1 1 0 0 1-1.41-1.41l11.28-11.29a1 1 0 0 1 1.42 1.42zm4.24-4.24L10.5 14.9a1 1 0 0 1-1.41-1.42l8.53-8.53a1 1 0 0 1 1.41 1.42zm2.12-2.12l-2.12 2.12a1 1 0 0 1-1.42-1.42l2.12-2.12a1 1 0 0 1 1.42 1.42z"/></svg>
-            <span>START MINING</span>
-            <div id="timer" style="font-size: 12px; margin-top:5px; color:#fff;">READY</div>
-        </div>
-
-        <!-- REFERRAL & WALLET ROW -->
-        <div style="display: flex; gap: 15px; width: 100%;">
-            <div class="neon-btn btn-ref" style="flex:1;" onclick="openRef()">
-                <svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
-                <span>FRIENDS</span>
-            </div>
-            <div class="neon-btn btn-wallet" style="flex:1;" onclick="openWallet()">
-                <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1h-9a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
-                <span>WALLET</span>
-            </div>
-        </div>
-
-        <!-- SETTINGS -->
-        <div class="neon-btn btn-settings" onclick="alert('Settings Panel: Coming Soon')">
-            <svg class="icon-svg" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
-            <span>SETTINGS</span>
-        </div>
-
-        <!-- ADMIN PANEL TOGGLE -->
-        <div class="admin-panel">
-            <span class="admin-text">ADMIN PANEL</span>
-            <div id="adminToggle" class="toggle-switch" onclick="toggleAdmin()"></div>
-        </div>
-
+    <!-- 7. Mandatory Channel Join (Lock Screen) -->
+    <div id="lock-screen" style="display:none;">
+        <img src="https://cdn-icons-png.flaticon.com/512/2111/2111646.png" width="60" style="margin-bottom: 20px;">
+        <h2>Access Restricted</h2>
+        <p style="color: #636e72; margin: 10px 0 30px; font-size: 14px;">
+            To use ZENO Miner, you must be a member of our official channel.
+        </p>
+        <a href="https://t.me/ZENO_Core" target="_blank" class="action-btn" style="text-decoration: none; display: block; line-height: 20px;">
+            JOIN @ZENO_Core
+        </a>
+        <button onclick="verifyJoin()" style="background: transparent; color: #999; border: none; margin-top: 20px; font-size: 13px;">
+            I have joined, let me in
+        </button>
     </div>
 
-    <!-- MODAL: WALLET -->
-    <div id="modal-wallet" class="modal">
-        <h2 style="color: #00ff66;">Connect Wallet</h2>
-        <p style="margin-bottom: 20px; font-size: 12px; color: #888;">TRC20 Network Only</p>
-        <input type="text" id="walletInput" placeholder="Enter USDT-TRC20 Address">
-        <div class="neon-btn btn-wallet" style="width: 100%; padding: 15px;" onclick="saveWallet()">SAVE</div>
-        <button class="close-btn" onclick="closeModals()">CLOSE</button>
+    <!-- Main App -->
+    <div class="app-container">
+        <div class="glass-card">
+            
+            <!-- Header -->
+            <div class="header">
+                <div class="brand">
+                    <i class="fas fa-microchip" style="color: var(--primary); font-size: 24px;"></i>
+                    <span class="logo-text">ZENO</span>
+                </div>
+                <div class="lang-btn" onclick="toggleLang()">EN / FA</div>
+            </div>
+
+            <!-- 4. Balance Display -->
+            <div class="balance-box">
+                <div class="balance-title" id="lbl-balance">Available Balance</div>
+                <div class="balance-value"><span id="balance">0.00</span><span class="currency">SATS</span></div>
+            </div>
+
+            <!-- 5. Mining Visual (Low Interaction) -->
+            <div class="mining-visual" id="miningRig">
+                <div class="rig-circle"></div>
+                <div class="rig-spinner"></div>
+                <i class="fas fa-server chip-icon"></i>
+            </div>
+            <div class="status-badge" id="miningStatus">System Idle</div>
+
+            <!-- Dashboard Grid -->
+            <div class="menu-grid">
+                <!-- Mining Button -->
+                <div class="menu-item" onclick="toggleMining()">
+                    <div class="icon-box bg-mining"><i class="fas fa-bolt"></i></div>
+                    <span class="menu-label" id="btn-mine">Start Mining</span>
+                </div>
+                
+                <!-- Referral Button -->
+                <div class="menu-item" onclick="openModal('ref')">
+                    <div class="icon-box bg-ref"><i class="fas fa-users"></i></div>
+                    <span class="menu-label" id="btn-ref">Referral</span>
+                </div>
+
+                <!-- Wallet Button -->
+                <div class="menu-item" onclick="openModal('wallet')">
+                    <div class="icon-box bg-wallet"><i class="fas fa-wallet"></i></div>
+                    <span class="menu-label" id="btn-wallet">Wallet</span>
+                </div>
+
+                <!-- Community Button (Rule 8) -->
+                <div class="menu-item" onclick="openModal('social')">
+                    <div class="icon-box bg-social"><i class="fas fa-share-alt"></i></div>
+                    <span class="menu-label" id="btn-social">Community</span>
+                </div>
+            </div>
+
+        </div>
     </div>
 
-    <!-- MODAL: REFERRAL -->
+    <!-- MODALS -->
+
+    <!-- Referral Modal -->
     <div id="modal-ref" class="modal">
-        <h2 style="color: #ff0055;">Invite Squad</h2>
-        <p style="margin-bottom: 20px; font-size: 12px; color: #888;">Earn 10% of their mining</p>
-        <input type="text" id="refLink" readonly value="Loading..." style="text-align: center;">
-        <div class="neon-btn btn-ref" style="width: 100%; padding: 15px;" onclick="copyRef()">COPY LINK</div>
-        <button class="close-btn" onclick="closeModals()">CLOSE</button>
+        <div class="modal-header">
+            <span class="modal-title">Referral Squad</span>
+            <div class="close-btn" onclick="closeModal('ref')"><i class="fas fa-times"></i></div>
+        </div>
+        <div class="modal-body">
+            <p style="font-size: 13px; color: #666; margin-bottom: 20px; line-height: 1.6;" id="txt-ref-rule">
+                Invite friends to earn more.<br>
+                <b>1 Invite = 1 SAT</b><br>
+                <b>5+ Invites = 2 SATS (Bonus Mode)</b>
+            </p>
+            
+            <div class="info-card">
+                <div class="info-label">YOUR EXCLUSIVE LINK</div>
+                <div class="info-value" id="ref-link" style="font-size: 13px; color: var(--primary);">Loading...</div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="info-card">
+                    <div class="info-label">TOTAL INVITES</div>
+                    <div class="info-value" id="ref-count">0</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">ACTIVE MINERS</div>
+                    <div class="info-value" id="ref-active">0</div>
+                </div>
+            </div>
+
+            <button class="action-btn" onclick="copyRef()">Copy Link</button>
+        </div>
+    </div>
+
+    <!-- Wallet Modal -->
+    <div id="modal-wallet" class="modal">
+        <div class="modal-header">
+            <span class="modal-title">Wallet Connect</span>
+            <div class="close-btn" onclick="closeModal('wallet')"><i class="fas fa-times"></i></div>
+        </div>
+        <div class="modal-body">
+            <p style="font-size: 13px; color: #666; margin-bottom: 20px;" id="txt-wallet-desc">
+                Submit your USDT-TRC20 address for future payouts.
+            </p>
+            
+            <div class="info-card">
+                <div class="info-label">SAVED ADDRESS</div>
+                <input type="text" id="input-wallet" placeholder="Enter TRC20 Address (T...)" 
+                       style="width: 100%; border: none; background: transparent; font-weight: 600; outline: none; color: var(--text-dark);">
+            </div>
+
+            <button class="action-btn" onclick="saveWallet()">Save Address</button>
+        </div>
+    </div>
+
+    <!-- Community Modal (Rule 8 - All Links) -->
+    <div id="modal-social" class="modal">
+        <div class="modal-header">
+            <span class="modal-title">Official Links</span>
+            <div class="close-btn" onclick="closeModal('social')"><i class="fas fa-times"></i></div>
+        </div>
+        <div class="modal-body">
+            <a href="https://x.com/ZenoOpenal" target="_blank" class="social-link">
+                <i class="fab fa-twitter"></i> <span>Twitter (X)</span>
+            </a>
+            <a href="https://t.me/ZENO_Core" target="_blank" class="social-link">
+                <i class="fab fa-telegram-plane"></i> <span>Telegram Channel</span>
+            </a>
+            <a href="https://www.instagram.com/zenopr0_core?igsh=bnMyMzVvOXdwaGhu" target="_blank" class="social-link">
+                <i class="fab fa-instagram"></i> <span>Instagram</span>
+            </a>
+            <a href="https://youtube.com/@zenocore-pro?si=FuHIYHxj50skzTf1" target="_blank" class="social-link">
+                <i class="fab fa-youtube"></i> <span>YouTube</span>
+            </a>
+            <a href="https://t.me/ZenoAIHelperBot" target="_blank" class="social-link">
+                <i class="fas fa-robot"></i> <span>Telegram Bot</span>
+            </a>
+            <a href="mailto:zeno.openal@gamil.com" class="social-link">
+                <i class="fas fa-envelope"></i> <span>Email Support</span>
+            </a>
+            <a href="https://zenoopenal.github.io/-my-site/" target="_blank" class="social-link">
+                <i class="fas fa-globe"></i> <span>Official Website</span>
+            </a>
+        </div>
     </div>
 
     <script>
-        // CONFIG
-        const WORKER_URL = "https://zenoopenal.zeno-openal.workers.dev";
         const tg = window.Telegram.WebApp;
-        
-        // INIT
         tg.expand();
-        tg.MainButton.textColor = '#FFFFFF';
-        tg.MainButton.color = '#ff8800';
 
-        let user = tg.initDataUnsafe.user || { id: 123456, first_name: "Unknown", username: "Guest" };
-        let balance = 0;
-        let isMining = false;
-        let miningEndTime = 0;
+        // CONFIGURATION
+        const CONFIG = {
+            WORKER_URL: "https://zenoopenal.zeno-openal.workers.dev",
+            MAX_DAILY_SATS: 5,
+            RESET_PERIOD_MS: 3 * 24 * 60 * 60 * 1000 // 3 Days
+        };
 
-        // UI UPDATE
-        document.getElementById('username').innerText = user.username ? "@" + user.username : user.first_name;
+        // STATE MANAGEMENT
+        let state = {
+            lang: 'en',
+            balance: 0.00,
+            miningActive: false,
+            dailyMined: 0,
+            lastLogin: Date.now(),
+            wallet: "",
+            referrals: 0
+        };
 
-        // --- FUNCTIONS ---
+        const DICT = {
+            en: {
+                balance: "Available Balance",
+                start: "Start Mining",
+                mining: "Mining Active...",
+                ref: "Referral",
+                wallet: "Wallet",
+                social: "Community",
+                ref_rule: "1 Invite = 1 SAT<br>5+ Invites = 2 SATS (Bonus Mode)",
+                wallet_desc: "Submit your USDT-TRC20 address for future payouts."
+            },
+            fa: {
+                balance: "موجودی در دسترس",
+                start: "شروع استخراج",
+                mining: "در حال استخراج...",
+                ref: "رفرال",
+                wallet: "کیف پول",
+                social: "جامعه",
+                ref_rule: "۱ دعوت = ۱ ساتوشی<br>۵+ دعوت = ۲ ساتوشی (حالت پاداش)",
+                wallet_desc: "آدرس USDT-TRC20 خود را برای واریزهای آینده ثبت کنید."
+            }
+        };
 
-        // 1. MINING LOGIC
-        function startMining() {
-            if (isMining) return;
+        // INITIALIZATION
+        window.onload = function() {
+            loadState();
+            checkInactivity();
+            checkJoinStatus();
             
-            // UI Feedback
-            const btn = document.querySelector('.btn-mine');
-            btn.classList.add('mining-active');
+            // Mock Data for Demo
+            const user = tg.initDataUnsafe.user;
+            const uid = user ? user.id : "198734939";
+            document.getElementById('ref-link').innerText = `https://t.me/ZenoMinerBot?start=${uid}`;
             
-            // Logic: 5 sats, 3 days reset (Server side logic simulation)
-            // Here we send a request to your existing Worker
-            fetch(WORKER_URL + '/mine', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ user_id: user.id, action: 'start_mining' })
-            })
-            .then(response => {
-                // If OK from worker
-                isMining = true;
-                balance += 5; 
-                updateBalance();
-                startTimer(259200); // 3 days in seconds
-            })
-            .catch(err => {
-                console.error("Worker Error:", err);
-                // Fallback UI for demo if worker doesn't respond instantly
-                isMining = true;
-                document.getElementById('timer').innerText = "MINING...";
-            });
+            updateUI();
+        };
+
+        // LOGIC FUNCTIONS
+
+        // 6. Inactivity Rule & Future Proofing Logic
+        function checkInactivity() {
+            const now = Date.now();
+            if (now - state.lastLogin > CONFIG.RESET_PERIOD_MS) {
+                state.balance = 0; // Reset logic as requested
+                state.miningActive = false;
+                tg.showAlert("Mining reset due to 3 days inactivity!");
+            }
+            state.lastLogin = now;
+            saveState();
         }
 
-        function startTimer(duration) {
-            let timer = duration, hours, minutes, seconds;
-            setInterval(function () {
-                hours = parseInt(timer / 3600, 10);
-                minutes = parseInt((timer % 3600) / 60, 10);
-                seconds = parseInt(timer % 60, 10);
-
-                document.getElementById('timer').innerText = hours + "h " + minutes + "m " + seconds + "s";
-
-                if (--timer < 0) {
-                    timer = 0;
-                    isMining = false;
-                    document.getElementById('timer').innerText = "CLAIM";
-                    document.querySelector('.btn-mine').classList.remove('mining-active');
-                }
-            }, 1000);
-        }
-
-        function updateBalance() {
-            document.getElementById('balance').innerText = balance;
-            // Sync with worker
-            // fetch(WORKER_URL + '/sync_balance' ...)
-        }
-
-        // 2. WALLET
-        function openWallet() {
-            document.getElementById('modal-wallet').classList.add('active');
-            // Check if user has wallet saved in worker, if so, fill input
-        }
-
-        function saveWallet() {
-            const addr = document.getElementById('walletInput').value;
-            if(addr.length < 10) { tg.showAlert("Invalid TRC20 Address"); return; }
-            
-            fetch(WORKER_URL + '/wallet', {
-                method: 'POST',
-                body: JSON.stringify({ user_id: user.id, address: addr })
-            });
-            
-            tg.showAlert("Wallet Saved: " + addr);
-            closeModals();
-        }
-
-        // 3. REFERRAL
-        function openRef() {
-            document.getElementById('modal-ref').classList.add('active');
-            // Generate Unique Link
-            const link = `https://t.me/ZENO_Core_Bot?start=ref_${user.id}`;
-            document.getElementById('refLink').value = link;
-        }
-
-        function copyRef() {
-            const copyText = document.getElementById("refLink");
-            copyText.select();
-            document.execCommand("copy");
-            tg.showAlert("Link Copied!");
-        }
-
-        // 4. ADMIN & UTILS
-        function toggleAdmin() {
-            const toggle = document.getElementById('adminToggle');
-            toggle.classList.toggle('active');
-            
-            if(toggle.classList.contains('active')) {
-                // Check if user is actually admin via Worker
-                 fetch(WORKER_URL + '/check_admin', {
-                    method: 'POST',
-                    body: JSON.stringify({ user_id: user.id })
-                }).then(res => {
-                    // Logic to show admin panel
-                    tg.showAlert("Admin Mode: ON");
-                });
-            } else {
-                tg.showAlert("Admin Mode: OFF");
+        // 7. Channel Join Check
+        function checkJoinStatus() {
+            // In a real app, you call the bot API here checkChatMember
+            if(!localStorage.getItem("zeno_joined")) {
+                document.getElementById('lock-screen').style.display = 'flex';
             }
         }
 
-        function closeModals() {
-            document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
+        function verifyJoin() {
+            localStorage.setItem("zeno_joined", "true");
+            document.getElementById('lock-screen').style.display = 'none';
+        }
+
+        // 5. Mining Logic (Low Interaction, Cap at 5)
+        function toggleMining() {
+            if(state.dailyMined >= CONFIG.MAX_DAILY_SATS) {
+                tg.showAlert("Daily Limit Reached (5 SATS). Come back tomorrow!");
+                return;
+            }
+
+            state.miningActive = !state.miningActive;
+            
+            const rig = document.getElementById('miningRig');
+            const status = document.getElementById('miningStatus');
+            const btn = document.getElementById('btn-mine');
+
+            if(state.miningActive) {
+                rig.classList.add('active');
+                status.innerText = "Processing Blocks...";
+                status.style.color = "#6c5ce7";
+                btn.innerText = "Stop Mining";
+                
+                // Simulation of mining
+                window.mineInterval = setInterval(() => {
+                    if(state.dailyMined >= CONFIG.MAX_DAILY_SATS) {
+                        toggleMining(); // Auto stop
+                        return;
+                    }
+                    state.balance += 0.0001;
+                    state.dailyMined += 0.0001;
+                    updateBalance();
+                }, 1000);
+
+                // API Push (Fire & Forget)
+                // fetch(`${CONFIG.WORKER_URL}/mine`, { method: 'POST', body: JSON.stringify({uid: tg.initDataUnsafe.user?.id}) });
+
+            } else {
+                rig.classList.remove('active');
+                status.innerText = "System Idle";
+                status.style.color = "#636e72";
+                btn.innerText = state.lang === 'en' ? DICT.en.start : DICT.fa.start;
+                clearInterval(window.mineInterval);
+            }
+            saveState();
+        }
+
+        function updateBalance() {
+            document.getElementById('balance').innerText = state.balance.toFixed(4);
+        }
+
+        // 2. Referral Logic
+        function updateReferralStats() {
+            // Logic: If referrals > 5, multiplier increases (simulated in display)
+            document.getElementById('ref-count').innerText = state.referrals;
+            document.getElementById('ref-active').innerText = state.referrals; // Mock active
+        }
+
+        // 3. Wallet Logic
+        function saveWallet() {
+            const input = document.getElementById('input-wallet').value;
+            if(!input.startsWith("T") || input.length < 15) {
+                tg.showAlert("Invalid TRC20 Address!");
+                return;
+            }
+            state.wallet = input;
+            saveState();
+            tg.showAlert("Address Saved!");
+            closeModal('wallet');
+            
+            // Sync with Worker
+            // fetch(`${CONFIG.WORKER_URL}/wallet`, { method: 'POST', body: JSON.stringify({wallet: input}) });
+        }
+
+        // UTILS
+        function toggleLang() {
+            state.lang = state.lang === 'en' ? 'fa' : 'en';
+            updateUI();
+        }
+
+        function updateUI() {
+            const txt = DICT[state.lang];
+            
+            document.getElementById('lbl-balance').innerText = txt.balance;
+            document.getElementById('btn-mine').innerText = state.miningActive ? (state.lang==='en'?"Stop":"توقف") : txt.start;
+            document.getElementById('miningStatus').innerText = state.miningActive ? txt.mining : (state.lang==='en'?"System Idle":"سیستم آماده");
+            document.getElementById('btn-ref').innerText = txt.ref;
+            document.getElementById('btn-wallet').innerText = txt.wallet;
+            document.getElementById('btn-social').innerText = txt.social;
+            
+            document.getElementById('txt-ref-rule').innerHTML = txt.ref_rule;
+            document.getElementById('txt-wallet-desc').innerText = txt.wallet_desc;
+
+            document.body.style.direction = state.lang === 'fa' ? 'rtl' : 'ltr';
+            if(state.wallet) document.getElementById('input-wallet').value = state.wallet;
+            updateReferralStats();
+            updateBalance();
+        }
+
+        function openModal(id) {
+            document.getElementById('modal-'+id).classList.add('open');
+        }
+        function closeModal(id) {
+            document.getElementById('modal-'+id).classList.remove('open');
+        }
+        function copyRef() {
+            navigator.clipboard.writeText(document.getElementById('ref-link').innerText);
+            tg.showAlert("Link Copied!");
+        }
+
+        function saveState() {
+            localStorage.setItem('zeno_v3_state', JSON.stringify(state));
+        }
+        function loadState() {
+            const s = localStorage.getItem('zeno_v3_state');
+            if(s) state = JSON.parse(s);
         }
 
     </script>
