@@ -1,214 +1,160 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>ZENO MINI APP</title>
-
-<link rel="manifest" href="data:application/json,{
-  &quot;name&quot;:&quot;ZENO&quot;,
-  &quot;short_name&quot;:&quot;ZENO&quot;,
-  &quot;start_url&quot;:&quot;.&quot;,
-  &quot;display&quot;:&quot;standalone&quot;
-}">
+<meta charset="UTF-8" />
+<title>ZENO Mini App</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
-:root{
- --bg:#060912;
- --glass:rgba(255,255,255,.07);
- --blur:blur(18px);
- --neon:#25f3ff;
- --violet:#8b7dff;
- --green:#2aff9d;
- --red:#ff4d6d;
+body {
+  margin:0;
+  font-family: monospace;
+  background:#050508;
+  color:#00ffe7;
 }
-*{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI}
-body{
- margin:0;height:100vh;color:#fff;
- background:
- radial-gradient(circle at 20% 15%,#122b55,transparent 45%),
- radial-gradient(circle at 80% 85%,#2a1459,transparent 45%),
- var(--bg);
- overflow:hidden
+header {
+  text-align:center;
+  padding:15px;
+  border-bottom:1px solid #00ffe744;
 }
-#app{max-width:420px;margin:auto;height:100vh;display:flex;flex-direction:column}
-header{text-align:center;padding:14px;font-weight:800;letter-spacing:2px}
-
-.glass{
- background:var(--glass);
- backdrop-filter:var(--blur);
- border:1px solid rgba(255,255,255,.15);
- border-radius:18px;
+nav button {
+  width:100%;
+  background:#000;
+  color:#00ffe7;
+  border:1px solid #00ffe744;
+  padding:12px;
+  margin-top:5px;
 }
-
-main{flex:1;padding:10px;display:flex;flex-direction:column}
-.page{display:none;flex:1;gap:10px}
-.page.active{display:flex}
-
-.card{padding:14px;position:relative}
-.card::after{
- content:"";position:absolute;inset:0;
- background:linear-gradient(120deg,transparent 25%,rgba(255,255,255,.12),transparent 75%);
- animation:shine 8s linear infinite
+section { display:none; padding:15px; }
+.active { display:block; }
+input,button {
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  background:#000;
+  color:#00ffe7;
+  border:1px solid #00ffe744;
 }
-@keyframes shine{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
-
-.row{display:flex;justify-content:space-between;align-items:center}
-.small{font-size:12px;opacity:.7}
-
-.btn{
- border:none;border-radius:999px;
- padding:10px 18px;font-weight:800;
- background:linear-gradient(135deg,var(--violet),var(--neon));
- color:#000
-}
-.btn.red{background:var(--red);color:#fff}
-.btn.small{padding:6px 12px;font-size:12px}
-
-.energy{height:10px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden}
-.energy i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--neon))}
-
-#orbWrap{flex:1;display:flex;align-items:center;justify-content:center}
-#orb{
- width:140px;height:140px;border-radius:50%;
- background:
- radial-gradient(circle at 30% 30%,#fff,transparent 40%),
- radial-gradient(circle at 70% 70%,var(--violet),transparent 60%),
- radial-gradient(circle,var(--neon),transparent 70%);
- box-shadow:0 0 45px var(--neon), inset 0 0 25px rgba(255,255,255,.6);
- animation:float 3s ease-in-out infinite;
-}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
-
-nav{display:flex;gap:6px;padding:10px}
-nav button{
- flex:1;border-radius:14px;border:1px solid rgba(255,255,255,.15);
- background:var(--glass);color:#fff;padding:10px
-}
-.hidden{display:none}
+.admin { color:#ff0066; }
 </style>
 </head>
 
 <body>
-<div id="app">
-<header>ZENO</header>
-
-<main>
-
-<!-- HOME -->
-<div class="page active" id="home">
- <div class="glass card">
-  <div class="row"><b>Wallet</b><span id="bal">0 SAT</span></div>
-  <div class="small">Daily mine limit: 5 SAT</div>
- </div>
-
- <div class="glass card">
-  <div class="row"><b>Energy</b><span id="enTxt">100%</span></div>
-  <div class="energy"><i id="enBar"></i></div>
- </div>
-
- <div id="orbWrap">
-  <div id="orb"></div>
- </div>
-
- <div class="glass card">
-  <button class="btn" onclick="mine()">Mine</button>
-  <div class="small" id="mineMsg"></div>
- </div>
-</div>
-
-<!-- MISSIONS -->
-<div class="page" id="missions">
- <div class="glass card">
-  <h3>Daily Mission</h3>
-  <div>Play 10 times</div>
-  <div class="row">
-   <span id="mProg">0 / 10</span>
-   <button class="btn small" onclick="claim()">Claim</button>
-  </div>
- </div>
-</div>
-
-<!-- REF -->
-<div class="page" id="ref">
- <div class="glass card">
-  <h3>Referral</h3>
-  <div class="small" id="refLink"></div>
-  <div>Invited: <b id="refN">0</b></div>
- </div>
-</div>
-
-<!-- ADMIN -->
-<div class="page" id="admin">
- <div class="glass card">
-  <h2>ADMIN</h2>
-  <div>Balance: <b id="ab"></b></div>
-  <div>Energy: <b id="ae"></b></div>
-  <button class="btn red small" onclick="resetAll()">RESET</button>
- </div>
-</div>
-
-</main>
+<header>
+  <h2>ZENO NETWORK</h2>
+  <div id="uid"></div>
+</header>
 
 <nav>
- <button onclick="show('home')">Home</button>
- <button onclick="show('missions')">Mission</button>
- <button onclick="show('ref')">Ref</button>
+<button onclick="show('home')">⚡ Mining</button>
+<button onclick="show('balance')">💰 Balance</button>
+<button onclick="show('ref')">👥 Referral</button>
+<button onclick="show('wallet')">👛 Wallet</button>
+<button onclick="show('about')">ℹ️ About</button>
+<button onclick="show('admin')" class="admin">🔒 Admin</button>
 </nav>
-</div>
+
+<section id="home" class="active"></section>
+<section id="balance"></section>
+<section id="ref"></section>
+<section id="wallet"></section>
+<section id="about"></section>
+<section id="admin"></section>
 
 <script>
-const S={
- bal:+localStorage.bal||0,
- en:+localStorage.en||100,
- last:+localStorage.last||0,
- plays:+localStorage.plays||0,
- mission:+localStorage.mission||0,
- refs:+localStorage.refs||0
-}
-const save=_=>localStorage.setItem('bal',S.bal)|localStorage.setItem('en',S.en)
-|localStorage.setItem('last',S.last)|localStorage.setItem('plays',S.plays)
-|localStorage.setItem('mission',S.mission)|localStorage.setItem('refs',S.refs)
+const tg = Telegram.WebApp;
+tg.expand();
 
-function ui(){
- bal.textContent=S.bal+" SAT"
- ab.textContent=S.bal
- ae.textContent=S.en
- enTxt.textContent=S.en+"%"
- enBar.style.width=S.en+"%"
- mProg.textContent=S.mission+" / 10"
- refN.textContent=S.refs
- refLink.textContent=location.origin+location.pathname+"?ref="+(crypto.randomUUID?.()||"ZEN")
+const API = "https://zenoopenal.zeno-openal.workers.dev";
+const user = tg.initDataUnsafe.user;
+const uid = user?.id || 0;
+
+document.getElementById("uid").innerText = "ID: " + uid;
+
+function show(id){
+  document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
 }
 
-orb.onclick=_=>{
- if(S.en<10)return
- S.en-=10;S.bal+=1;S.plays++;if(S.mission<10)S.mission++
- if(S.plays===25)show('admin')
- save();ui()
+async function api(action, data={}){
+  const res = await fetch(API,{
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify({
+      action,
+      user_id: uid,
+      lang: navigator.language.startsWith("fa") ? "fa" : "en",
+      ...data
+    })
+  });
+  return await res.json();
 }
 
-function mine(){
- const now=Date.now()
- if(now-S.last<86400000){mineMsg.textContent="Cooldown";return}
- S.bal+=5;S.last=now;mineMsg.textContent="+5 SAT"
- save();ui()
+/* LOAD DATA */
+async function load(){
+  const d = await api("load");
+
+  home.innerHTML = `
+⚡ Mining<br>
+Daily limit: 5 sat<br>
+Mined today: ${d.daily_mined}<br>
+Status: ACTIVE
+`;
+
+  balance.innerHTML = `
+💰 Balance<br>
+Sat: ${d.balance_sat}<br>
+Cent: ${d.balance_cent}<br>
+Withdraw: LOCKED
+`;
+
+  ref.innerHTML = `
+👥 Referral<br>
+Link:<br>
+https://t.me/ZenoMinerBot?start=${uid}<br><br>
+Total: ${d.ref_total}<br>
+Active: ${d.ref_active}
+`;
+
+  wallet.innerHTML = `
+👛 Wallet<br>
+Current: ${d.wallet || "Not set"}
+<input id="w" placeholder="USDT-TRC20 address">
+<button onclick="saveWallet()">Save</button>
+`;
+
+  about.innerHTML = `
+ZENO CORE<br><br>
+X: https://x.com/ZenoOpenal<br>
+TG: https://t.me/ZENO_Core<br>
+IG: https://www.instagram.com/zenopr0_core<br>
+YT: https://youtube.com/@zenocore-pro<br>
+Email: zeno.openal@gamil.com<br>
+Site: https://zenoopenal.github.io/-my-site/
+`;
+}
+load();
+
+async function saveWallet(){
+  const w = document.getElementById("w").value;
+  await api("wallet",{ wallet:w });
+  load();
 }
 
-function claim(){
- if(S.mission<10)return
- S.bal+=10;S.mission=0
- save();ui()
-}
+/* ADMIN PANEL */
+admin.innerHTML = `
+🔒 Admin Panel
+<input id="apw" placeholder="Admin password">
+<button onclick="adminLogin()">Login</button>
+<div id="adata"></div>
+`;
 
-function show(p){
- document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'))
- document.getElementById(p).classList.add('active')
+async function adminLogin(){
+  const pw = document.getElementById("apw").value;
+  const d = await api("admin",{ password: pw });
+  adata.innerHTML = JSON.stringify(d,null,2);
 }
-
-setInterval(()=>{if(S.en<100){S.en++;save();ui()}},3000)
-function resetAll(){localStorage.clear();location.reload()}
-ui()
 </script>
 </body>
 </html>
