@@ -8,13 +8,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            /* MINIMALIST PALETTE */
             --bg-color: #ffffff;
             --text-primary: #000000;
             --text-secondary: #888888;
-            --accent: #000000;
-            --border: #eeeeee;
-            --success: #27ae60;
+            --success: #000000; /* Minimalist success is black */
         }
 
         body {
@@ -29,57 +26,52 @@
             justify-content: center;
         }
 
-        /* --- 1. VIDEO INTRO LAYER --- */
+        /* --- 1. CANVAS INTRO (REPLACES VIDEO) --- */
         #intro-layer {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: #000; /* Black bg for video */
+            background: #000;
             z-index: 9999;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: flex-end; /* Button at bottom */
+            justify-content: center;
             transition: opacity 0.8s ease;
         }
 
-        #bg-video {
+        canvas {
             position: absolute;
-            top: 50%; left: 50%;
-            width: 100%; height: 100%;
-            object-fit: cover;
-            transform: translate(-50%, -50%);
+            top: 0; left: 0;
             z-index: 1;
-            opacity: 0.6; /* Dimmed before start */
-            transition: opacity 0.5s;
         }
 
         .overlay-content {
             z-index: 10;
             position: absolute;
-            bottom: 80px; /* Position from bottom */
+            bottom: 15%;
             text-align: center;
             width: 100%;
-            transition: opacity 0.5s;
+            pointer-events: none; /* Let clicks pass to button */
         }
 
         #start-btn {
-            background: rgba(255, 255, 255, 0.95);
+            pointer-events: auto;
+            background: #fff;
             color: #000;
             border: none;
-            padding: 16px 50px;
-            font-size: 16px;
-            font-weight: 800;
-            letter-spacing: 1px;
-            border-radius: 50px;
+            padding: 18px 60px;
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            border-radius: 4px; /* Sharp minimal corners */
             cursor: pointer;
-            backdrop-filter: blur(10px);
-            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-            transition: transform 0.2s, background 0.3s;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+            transition: transform 0.2s, box-shadow 0.3s;
             text-transform: uppercase;
         }
-        #start-btn:active { transform: scale(0.92); background: #fff; }
+        #start-btn:active { transform: scale(0.95); background: #ccc; }
 
-        /* --- 2. MAIN APP (Minimalist Layout) --- */
+        /* --- 2. MAIN APP --- */
         #app-layer {
             width: 100%; height: 100%;
             max-width: 450px;
@@ -89,248 +81,246 @@
             position: relative;
         }
 
-        /* HEADER */
         .app-header {
             padding: 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid #f5f5f5;
+            border-bottom: 2px solid #000;
         }
-        .header-logo { font-weight: 900; font-size: 20px; letter-spacing: -1px; }
-        .user-badge { font-size: 12px; color: #999; background: #f5f5f5; padding: 6px 12px; border-radius: 20px; }
+        .header-logo { font-weight: 900; font-size: 24px; letter-spacing: -1px; }
 
-        /* CONTENT AREA */
         .content-area {
             flex: 1;
             padding: 24px;
             display: flex;
             flex-direction: column;
-            position: relative;
             overflow-y: auto;
         }
 
-        /* VIEWS & ANIMATIONS */
         .view-section {
             display: none;
             flex-direction: column;
             height: 100%;
-            animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            animation: fadeIn 0.4s ease;
         }
         .view-section.active { display: flex; }
 
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* TYPOGRAPHY */
-        h2 { font-size: 26px; font-weight: 800; margin: 0 0 10px 0; letter-spacing: -0.5px; }
-        p.desc { font-size: 15px; color: var(--text-secondary); margin: 0 0 30px 0; line-height: 1.6; }
+        h2 { font-size: 28px; font-weight: 900; margin: 0 0 10px 0; letter-spacing: -1px; text-transform: uppercase;}
+        p.desc { font-size: 14px; color: var(--text-secondary); margin: 0 0 30px 0; line-height: 1.5; font-weight: 500;}
 
-        /* LANGUAGE LIST */
+        /* LANGUAGE GRID */
         .lang-list {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 12px;
+            gap: 10px;
             padding-bottom: 40px;
         }
         .lang-btn {
-            background: #fcfcfc;
-            border: 1px solid #eee;
-            border-radius: 14px;
-            padding: 14px;
+            background: #fff;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            padding: 12px;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.1s;
         }
-        .lang-btn:active { background: #eee; transform: scale(0.98); }
-        .lang-btn span { font-size: 14px; font-weight: 600; }
-        .lang-btn.selected { background: #000; color: #fff; border-color: #000; }
+        .lang-btn:active { background: #000; color: #fff; border-color: #000; }
+        .lang-btn span { font-size: 14px; font-weight: 700; }
 
-        /* BUTTONS */
+        /* ACTIONS */
         .primary-btn {
             background: #000;
             color: #fff;
             width: 100%;
-            padding: 20px;
+            padding: 18px;
             border: none;
-            border-radius: 18px;
+            border-radius: 8px;
             font-size: 16px;
-            font-weight: 600;
+            font-weight: 700;
             margin-top: auto;
             cursor: pointer;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            text-transform: uppercase;
         }
-        .primary-btn:disabled { background: #e0e0e0; color: #aaa; cursor: default; box-shadow: none; }
-        .primary-btn.success { background: var(--success); }
+        .primary-btn:disabled { background: #ccc; cursor: not-allowed; }
 
-        /* DASHBOARD CARDS */
+        /* DASHBOARD */
         .stat-card {
-            background: #fff;
-            border: 1px solid #eee;
-            border-radius: 24px;
+            background: #000;
+            color: #fff;
+            border-radius: 12px;
             padding: 30px;
             text-align: center;
             margin-bottom: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
         }
-        .balance-num { font-size: 42px; font-weight: 900; letter-spacing: -1.5px; margin: 15px 0; }
-        .label { font-size: 12px; text-transform: uppercase; color: #aaa; letter-spacing: 1px; font-weight: 600; }
+        .balance-num { font-size: 48px; font-weight: 900; margin: 10px 0; }
+        .label { font-size: 12px; text-transform: uppercase; color: #888; letter-spacing: 2px; }
 
-        .mining-row {
+        .mining-status {
             display: flex;
             align-items: center;
-            gap: 15px;
-            padding: 18px;
-            background: #f9f9f9;
-            border-radius: 18px;
-            border: 1px solid transparent;
+            justify-content: space-between;
+            padding: 20px;
+            border: 2px solid #000;
+            border-radius: 12px;
         }
-        .status-dot { width: 10px; height: 10px; background: var(--success); border-radius: 50%; box-shadow: 0 0 10px rgba(39, 174, 96, 0.4); }
+        .blink { animation: blinker 1.5s linear infinite; color: #000; font-weight: 900;}
+        @keyframes blinker { 50% { opacity: 0; } }
 
     </style>
 </head>
 <body>
 
-    <!-- 1. INTRO LAYER (VIDEO) -->
+    <!-- 1. INTRO (GENERATED ANIMATION - NO VIDEO FILE NEEDED) -->
     <div id="intro-layer">
-        <!-- VIDEO FILE: A cool futuristic tech background video -->
-        <video id="bg-video" playsinline loop muted>
-            <source src="https://cdn.pixabay.com/video/2023/10/26/186673-878456488_large.mp4" type="video/mp4">
-            Your browser does not support video.
-        </video>
-        
-        <div class="overlay-content" id="start-overlay">
+        <canvas id="matrixCanvas"></canvas>
+        <div class="overlay-content">
             <button id="start-btn">START</button>
         </div>
     </div>
 
-    <!-- 2. APP CONTAINER -->
+    <!-- 2. APP UI -->
     <div id="app-layer">
         <div class="app-header">
-            <div class="header-logo">ZENO.</div>
-            <div class="user-badge">#USER-829</div>
+            <div class="header-logo">ZENO CORE.</div>
+            <div style="font-size:12px; font-weight:700;">V 2.0</div>
         </div>
 
         <div class="content-area">
             
-            <!-- STEP 1: LANGUAGE -->
+            <!-- STEP 1: LANG -->
             <div id="view-lang" class="view-section active">
-                <h2>Select Language</h2>
-                <p class="desc">Choose your interface language.</p>
+                <h2>Language</h2>
+                <p class="desc">Select your interface language to proceed.</p>
                 <div class="lang-list" id="lang-container"></div>
             </div>
 
             <!-- STEP 2: VERIFY -->
             <div id="view-verify" class="view-section">
                 <h2 id="txt-verify-head">Verification</h2>
-                <p class="desc" id="txt-verify-sub">Security check required.</p>
+                <p class="desc" id="txt-verify-sub">Channel membership required.</p>
 
                 <div style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center;">
-                    <div style="font-size:70px; margin-bottom:25px; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.1));">🛡️</div>
-                    <p style="text-align:center; font-size:14px; color:#666; max-width:280px; line-height: 1.6;" id="txt-verify-body">
-                        To activate mining, you must join the official channel.
+                    <div style="font-size:60px; margin-bottom:20px;">🔒</div>
+                    <p style="text-align:center; font-size:13px; color:#000; font-weight:600; max-width:280px; line-height: 1.6;" id="txt-verify-body">
+                        You must join the channel to start mining.
                     </p>
                 </div>
 
                 <button class="primary-btn" id="btn-verify" onclick="handleVerify()">Join Channel</button>
             </div>
 
-            <!-- STEP 3: DASHBOARD -->
+            <!-- STEP 3: DASH -->
             <div id="view-dash" class="view-section">
                 <div class="stat-card">
-                    <div class="label" id="txt-bal-lbl">Total Balance</div>
-                    <div class="balance-num">0.00 ZN</div>
+                    <div class="label" id="txt-bal-lbl">TOTAL BALANCE</div>
+                    <div class="balance-num">0.00 <span style="font-size:20px; color:#666;">ZN</span></div>
                 </div>
 
-                <div class="mining-row">
-                    <div class="status-dot"></div>
-                    <div>
-                        <div style="font-weight:700; font-size:15px; color:#333;">Mining Active</div>
-                        <div style="font-size:13px; color:#999;">Speed: 1.2 ZN/h</div>
-                    </div>
+                <div class="mining-status">
+                    <div style="font-weight:700;">MINING STATUS</div>
+                    <div class="blink">● ACTIVE</div>
                 </div>
 
-                <div style="margin-top:auto; text-align:center; font-size:11px; color:#ccc; padding-top:20px;">
-                    ZENO CORE PROTOCOL v2.0
+                <div style="margin-top:20px; font-size:12px; color:#888; text-align:center;">
+                    Hashrate: 140 TH/s
                 </div>
             </div>
 
         </div>
     </div>
 
-    <!-- CLICK AUDIO -->
+    <!-- AUDIO FOR CLICKS -->
     <audio id="audio-click" src="https://assets.mixkit.co/sfx/preview/mixkit-modern-technology-select-3124.mp3"></audio>
 
     <script>
         const tg = window.Telegram.WebApp;
         tg.expand();
 
-        // --- 1. VIDEO & INTRO LOGIC ---
+        // --- 1. MATRIX RAIN ANIMATION (THE FIX FOR VIDEO) ---
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        const cols = Math.floor(width / 20) + 1;
+        const ypos = Array(cols).fill(0);
+
+        // Symbols: Mix of Matrix, Money, and Crypto
+        const symbols = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890$€£₿ZENO"; 
+
+        function matrix() {
+            // Draw a semi-transparent black rectangle on top of previous frame
+            // This creates the "fade trail" effect
+            ctx.fillStyle = '#00000015'; 
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.fillStyle = '#ffffff'; // White text for minimalist look
+            ctx.font = '14pt monospace';
+
+            ypos.forEach((y, index) => {
+                const text = symbols.charAt(Math.floor(Math.random() * symbols.length));
+                const x = index * 20;
+                ctx.fillText(text, x, y);
+
+                // Randomly reset column to top
+                if (y > 100 + Math.random() * 10000) ypos[index] = 0;
+                else ypos[index] = y + 20;
+            });
+        }
+
+        const animationInterval = setInterval(matrix, 50);
+
+        // Handle Window Resize
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+
+        // --- 2. INTRO LOGIC ---
         const startBtn = document.getElementById('start-btn');
         const introLayer = document.getElementById('intro-layer');
-        const overlay = document.getElementById('start-overlay');
-        const bgVideo = document.getElementById('bg-video');
         const appLayer = document.getElementById('app-layer');
         const audioClick = document.getElementById('audio-click');
 
-        // Start playing muted initially (Browser policy friendly)
-        bgVideo.play().catch(e => console.log("Autoplay blocked, waiting for click."));
-
         startBtn.addEventListener('click', () => {
-            // Unmute and Restart Video on Click
-            bgVideo.muted = false;
-            bgVideo.currentTime = 0;
-            bgVideo.volume = 1.0;
-            bgVideo.style.opacity = "1"; // Full brightness
+            playClick();
+            // Stop animation to save battery
+            clearInterval(animationInterval);
             
-            // Play video sound
-            bgVideo.play();
-            
-            // Hide button immediately
-            overlay.style.opacity = "0";
-            overlay.style.pointerEvents = "none";
-
-            // Wait for video to finish (or just a few seconds if looped)
-            // Assuming the video is short (e.g., 5-8 seconds)
-            setTimeout(() => {
-                transitionToApp();
-            }, 6000); // 6 Seconds duration before entering app automatically
-        });
-
-        function transitionToApp() {
             introLayer.style.opacity = 0;
             setTimeout(() => {
                 introLayer.style.display = 'none';
                 appLayer.style.display = 'flex';
-                // Pause video to save resources
-                bgVideo.pause();
-            }, 800);
-        }
+            }, 600);
+        });
 
         function playClick() {
             audioClick.currentTime = 0;
-            audioClick.play().catch(() => {});
+            audioClick.play().catch(()=>{});
             if(tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
         }
 
-        // --- 2. LANGUAGE DATA ---
+        // --- 3. LANGUAGES ---
         const translations = {
-            en: { head: "Verification", sub: "Security check required", body: "To activate mining, you must join the official channel.", btn1: "Join Channel", btn2: "Check Status", bal: "Total Balance" },
-            fa: { head: "تایید هویت", sub: "بررسی امنیتی الزامی است", body: "برای فعال‌سازی ماینینگ، باید عضو کانال رسمی شوید.", btn1: "عضویت در کانال", btn2: "بررسی وضعیت", bal: "موجودی کل" },
-            ru: { head: "Проверка", sub: "Требуется проверка", body: "Вступите в канал для активации.", btn1: "Вступить", btn2: "Проверить", bal: "Баланс" },
-            ar: { head: "التحقق", sub: "فحص الأمان مطلوب", body: "لتنشيط التعدين، يجب عليك الانضمام إلى القناة الرسمية.", btn1: "انضم للقناة", btn2: "تحقق من الحالة", bal: "إجمالي الرصيد" },
-            zh: { head: "验证", sub: "需要安全检查", body: "要激活挖矿，您必须加入官方频道。", btn1: "加入频道", btn2: "检查状态", bal: "总余额" },
-            fr: { head: "Vérification", sub: "Contrôle de sécurité", body: "Rejoignez la chaîne officielle pour activer.", btn1: "Rejoindre", btn2: "Vérifier", bal: "Solde Total" },
-            es: { head: "Verificación", sub: "Control de seguridad", body: "Únete al canal para activar.", btn1: "Unirse", btn2: "Verificar", bal: "Saldo Total" },
-            pt: { head: "Verificação", sub: "Verificação necessária", body: "Junte-se ao canal oficial para ativar.", btn1: "Entrar", btn2: "Verificar", bal: "Saldo Total" },
-            de: { head: "Verifizierung", sub: "Sicherheitsprüfung", body: "Kanal beitreten zur Aktivierung.", btn1: "Beitreten", btn2: "Prüfen", bal: "Gesamtguthaben" },
-            tr: { head: "Doğrulama", sub: "Güvenlik kontrolü", body: "Madenciliği açmak için kanala katılın.", btn1: "Katıl", btn2: "Kontrol Et", bal: "Toplam Bakiye" },
-            hi: { head: "सत्यापन", sub: "सुरक्षा जाँच आवश्यक", body: "माइनिंग सक्रिय करने के लिए चैनल से जुड़ें।", btn1: "शामिल हों", btn2: "स्थिति जाँचें", bal: "कुल शेष" },
-            uk: { head: "Перевірка", sub: "Необхідна перевірка", body: "Приєднайтеся до каналу для активації.", btn1: "Приєднатися", btn2: "Перевірити", bal: "Загальний баланс" }
+            en: { head: "Verification", sub: "Channel membership required", body: "You must join the channel to start mining.", btn1: "Join Channel", btn2: "Verify Membership", bal: "TOTAL BALANCE" },
+            fa: { head: "تایید عضویت", sub: "عضویت در کانال الزامی است", body: "برای شروع استخراج باید در کانال عضو شوید.", btn1: "عضویت در کانال", btn2: "بررسی عضویت", bal: "موجودی کل" },
+            ru: { head: "Проверка", sub: "Требуется подписка", body: "Вступите в канал для начала.", btn1: "Вступить", btn2: "Проверить", bal: "БАЛАНС" },
+            ar: { head: "التحقق", sub: "عضوية القناة مطلوبة", body: "يجب عليك الانضمام للقناة للبدء.", btn1: "انضم للقناة", btn2: "تحقق من العضوية", bal: "الرصيد الكلي" },
+            zh: { head: "验证", sub: "需要频道会员", body: "您必须加入频道才能开始挖矿。", btn1: "加入频道", btn2: "验证会员", bal: "总余额" },
+            fr: { head: "Vérification", sub: "Adhésion requise", body: "Rejoignez le canal pour commencer.", btn1: "Rejoindre", btn2: "Vérifier", bal: "SOLDE TOTAL" },
+            es: { head: "Verificación", sub: "Membresía requerida", body: "Únete al canal para minar.", btn1: "Unirse", btn2: "Verificar", bal: "SALDO TOTAL" },
+            pt: { head: "Verificação", sub: "Adesão necessária", body: "Entre no canal para minerar.", btn1: "Entrar", btn2: "Verificar", bal: "SALDO TOTAL" },
+            de: { head: "Verifizierung", sub: "Kanalbeitritt nötig", body: "Treten Sie dem Kanal bei.", btn1: "Beitreten", btn2: "Überprüfen", bal: "GESAMTGUTHABEN" },
+            tr: { head: "Doğrulama", sub: "Kanal üyeliği gerekli", body: "Madencilik için kanala katılın.", btn1: "Katıl", btn2: "Kontrol Et", bal: "TOPLAM BAKİYE" },
+            hi: { head: "सत्यापन", sub: "चैनल सदस्यता आवश्यक", body: "खनन शुरू करने के लिए चैनल से जुड़ें।", btn1: "शामिल हों", btn2: "सत्यापित करें", bal: "कुल शेष" },
+            uk: { head: "Перевірка", sub: "Потрібна підписка", body: "Приєднайтесь до каналу.", btn1: "Приєднатися", btn2: "Перевірити", bal: "ЗАГАЛЬНИЙ БАЛАНС" }
         };
 
         const languages = [
@@ -356,18 +346,15 @@
             const div = document.createElement('div');
             div.className = 'lang-btn';
             div.innerHTML = `<span>${l.flag}</span><span>${l.name}</span>`;
-            div.onclick = () => selectLang(l.code, div);
+            div.onclick = () => selectLang(l.code);
             langContainer.appendChild(div);
         });
 
-        function selectLang(code, element) {
+        function selectLang(code) {
             playClick();
             currentLang = code;
-            
-            document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('selected'));
-            element.classList.add('selected');
-
             const t = translations[code];
+            
             if(t) {
                 document.getElementById('txt-verify-head').innerText = t.head;
                 document.getElementById('txt-verify-sub').innerText = t.sub;
@@ -376,7 +363,6 @@
                 document.getElementById('txt-bal-lbl').innerText = t.bal;
             }
 
-            // Direction Logic
             if(code === 'fa' || code === 'ar') {
                 document.body.style.direction = 'rtl';
                 document.body.style.fontFamily = "'Vazirmatn', sans-serif";
@@ -385,41 +371,51 @@
                 document.body.style.fontFamily = "'Inter', sans-serif";
             }
 
-            // Next Step
-            setTimeout(() => {
-                document.getElementById('view-lang').classList.remove('active');
-                setTimeout(() => document.getElementById('view-verify').classList.add('active'), 100);
-            }, 400);
+            document.getElementById('view-lang').classList.remove('active');
+            setTimeout(() => document.getElementById('view-verify').classList.add('active'), 100);
         }
 
-        // Verify Logic
-        let vState = 0;
+        // --- 4. VERIFY LOGIC (IMPROVED SIMULATION) ---
+        // Note: For 100% REAL verification, you MUST use a Backend Bot API (getChatMember).
+        // HTML/JS alone cannot securely check Telegram channels.
+        
+        let hasClickedJoin = false;
+
         function handleVerify() {
             playClick();
             const btn = document.getElementById('btn-verify');
             const t = translations[currentLang];
 
-            if(vState === 0) {
-                // Link
+            if (!hasClickedJoin) {
+                // Step 1: Force user to open the link
                 tg.openTelegramLink('https://t.me/ZENO_Core');
-                btn.innerText = t.btn2; 
+                hasClickedJoin = true;
+                
+                // Change button to "Check"
+                btn.innerText = t.btn2;
                 btn.style.background = "#333";
-                vState = 1;
+                
+                // Inform user (optional visual cue, or just wait for them to click again)
             } else {
-                // Fake Load
-                btn.innerText = "...";
+                // Step 2: User clicked "Check" (after clicking join)
+                btn.innerText = "⏳ ...";
                 btn.disabled = true;
+
+                // Simulate API call delay
                 setTimeout(() => {
-                    btn.classList.add('success');
-                    btn.innerText = "✓";
+                    // Here is where you would call your backend API if you had one.
+                    // For now, we simulate success after the delay.
+                    
+                    btn.style.background = "#000"; // Success color
+                    btn.innerText = "✓ OK";
+                    
                     setTimeout(() => {
                         document.getElementById('view-verify').classList.remove('active');
-                        setTimeout(() => document.getElementById('view-dash').classList.add('active'), 100);
+                        document.getElementById('view-dash').classList.add('active');
                     }, 800);
-                }, 1500);
+                }, 2000); // 2 seconds delay to feel "real"
             }
         }
     </script>
 </body>
-    </html>
-    
+</html>
