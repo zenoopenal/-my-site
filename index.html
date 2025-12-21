@@ -47,20 +47,14 @@ body{background:linear-gradient(135deg,#f5f7fa 0%,#c3cfe2 100%);color:var(--text
 @keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .miner-circle{width:140px;height:140px;border-radius:50%;border:4px solid rgba(0,0,0,.1);border-top:4px solid var(--accent-color);display:flex;justify-content:center;align-items:center;margin:20px auto;position:relative}
 .miner-circle.active{animation:spin 2s linear infinite} @keyframes spin{to{transform:rotate(360deg)}} .miner-circle i{font-size:3rem;color:var(--accent-color)}
-.digital-screen-box{background:#111;border-radius:15px;border:2px solid #444;padding:15px;width:100%;margin-bottom:25px;text-align:center;position:relative;overflow:hidden}
-.digital-screen-box::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,255,136,.05) 0,rgba(0,255,136,.05) 1px,transparent 1px,transparent 2px);pointer-events:none}
-.digital-font-big{font-family:'Orbitron',sans-serif;font-size:1.6rem;font-weight:700;color:var(--digital-green);text-shadow:0 0 10px rgba(0,255,136,.6);margin:5px 0}
+.digital-screen-box{background:#1a1a1a;border-radius:15px;border:2px solid #555;padding:20px;width:100%;margin-bottom:25px;text-align:center;position:relative;overflow:hidden;box-shadow:inset 0 0 15px rgba(0,0,0,0.8)}
+.digital-screen-box::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,255,136,.03) 0,rgba(0,255,136,.03) 1px,transparent 1px,transparent 2px);pointer-events:none}
+.digital-font-big{font-family:'Orbitron',sans-serif;font-size:1.8rem;font-weight:700;color:var(--digital-green);text-shadow:0 0 15px rgba(0,255,136,.8);margin:10px 0;letter-spacing:2px}
 .dating-card-display{width:100%;height:320px;background:#fff;border-radius:20px;overflow:hidden;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.2);margin-bottom:15px}
 .dating-img{width:100%;height:100%;object-fit:cover} .dating-info-overlay{position:absolute;bottom:0;left:0;width:100%;background:linear-gradient(to top,rgba(0,0,0,.8),transparent);color:#fff;padding:20px;text-align:left}
 .dating-name{font-size:1.5rem;font-weight:800;display:flex;align-items:center;gap:10px} .dating-age{font-size:1.1rem;background:var(--love-color);padding:2px 8px;border-radius:10px}
 .dating-actions{display:flex;justify-content:center;gap:20px;width:100%} .action-btn{width:60px;height:60px;border-radius:50%;border:none;display:flex;justify-content:center;align-items:center;font-size:1.5rem;cursor:pointer;box-shadow:0 5px 15px rgba(0,0,0,.2)}
 .action-btn:active{transform:scale(.9)} .btn-pass{background:#fff;color:var(--danger-color);border:2px solid #eee} .btn-like{background:var(--love-color);color:#fff}
-.channel-check-box{background:rgba(255,255,255,0.5);border:1px dashed var(--accent-color);border-radius:12px;padding:10px;margin-bottom:15px;width:100%}
-.check-btn-row{display:flex;gap:10px;margin-top:5px}
-.check-btn-row button{flex:1;padding:8px;border-radius:8px;border:none;cursor:pointer;font-weight:bold;font-size:0.8rem}
-.btn-join{background:var(--text-color);color:#fff}
-.btn-verify{background:var(--accent-color);color:#fff}
-.status-icon{margin-left:5px}
 .font-fa,.font-ar{font-family:'Vazirmatn',sans-serif;direction:rtl} .font-en,.font-de,.font-fr,.font-es,.font-ru,.font-zh,.font-ja,.font-ko{font-family:'Nunito',sans-serif;direction:ltr}
 </style>
 </head>
@@ -100,24 +94,11 @@ body{background:linear-gradient(135deg,#f5f7fa 0%,#c3cfe2 100%);color:var(--text
     </div>
     <input type="file" id="file-upload" accept="image/*" hidden onchange="handleImg(event)">
     <div class="photo-label" id="lbl-photo" style="font-size:0.8rem;margin-bottom:10px;opacity:0.7">Tap to upload photo</div></div>
+    
     <div style="width:100%"><div class="input-group"><label id="lbl-fname">First Name</label><input type="text" id="fname" class="custom-input"></div>
     <div class="input-group"><label id="lbl-lname">Last Name</label><input type="text" id="lname" class="custom-input"></div>
     <div class="input-group"><label id="lbl-wallet">Wallet Address</label><input type="text" id="wallet-addr" class="custom-input" placeholder="0x..."></div>
     
-    <!-- Channel Check Section (FIXED LINK) -->
-    <div class="channel-check-box">
-        <div style="font-size:0.8rem;font-weight:700;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center">
-            <span id="lbl-channel">Official Channel</span>
-            <i id="channel-status-icon" class="fa-solid fa-circle-question" style="color:gray"></i>
-        </div>
-        <div class="check-btn-row">
-            <!-- This link was changed to your channel -->
-            <button class="btn-join" onclick="window.open('https://t.me/ZENO_Core','_blank')">Join</button>
-            <button class="btn-verify" onclick="checkMembership()">Check</button>
-        </div>
-    </div>
-    <!-- End Channel Check -->
-
     <div class="profile-alert"><i class="fa-solid fa-triangle-exclamation"></i><span id="warning-msg">Warning...</span></div>
     <button id="btn-submit" class="main-btn" onclick="syncProfile()">Save Profile</button></div>
 </div></div>
@@ -131,7 +112,7 @@ body{background:linear-gradient(135deg,#f5f7fa 0%,#c3cfe2 100%);color:var(--text
     </div>
     <div class="menu-grid">
         <div class="menu-item" onclick="showScreen('miner-screen');playTick()"><i class="fa-solid fa-gem"></i><span id="m-mine">Mine</span></div>
-        <div class="menu-item" onclick="alert('Soon');playTick()"><i class="fa-solid fa-users"></i><span id="m-referral">Referral</span></div>
+        <div class="menu-item" onclick="showScreen('referral-screen');initReferral();playTick()"><i class="fa-solid fa-users"></i><span id="m-referral">Referral</span></div>
         <div class="menu-item" onclick="showScreen('wallet-screen');playTick()"><i class="fa-solid fa-wallet"></i><span id="m-wallet">Wallet</span></div>
         <div class="menu-item" onclick="alert('Soon');playTick()"><i class="fa-solid fa-car"></i><span id="m-transport">Transport</span></div>
         <div class="menu-item" onclick="alert('Soon');playTick()"><i class="fa-solid fa-briefcase"></i><span id="m-services">Services</span></div>
@@ -146,14 +127,33 @@ body{background:linear-gradient(135deg,#f5f7fa 0%,#c3cfe2 100%);color:var(--text
 
 <div id="miner-screen" class="screen-container"><div class="glass-card"><h3 id="miner-title">Cloud Mining</h3>
     <div class="miner-circle" id="miner-animation"><i class="fa-solid fa-server"></i></div>
-    <div class="digital-screen-box"><div id="lbl-live-earnings" style="font-size:0.7rem;color:#888;letter-spacing:2px">LIVE EARNINGS</div>
-    <div class="digital-font-big" id="miner-counter">0.00000000</div><div id="lbl-mining-speed" style="font-size:.7rem;color:#666">Speed: 3.00 ZN/Day</div></div>
-    <button class="main-btn" id="btn-start-mine" onclick="startMine();playTick()">Start Mining</button>
+    <div class="digital-screen-box">
+        <div id="lbl-live-earnings" style="font-size:0.75rem;color:#888;letter-spacing:1px;margin-bottom:5px">LIVE EARNINGS</div>
+        <div class="digital-font-big" id="miner-counter">0.00000000</div>
+        <div id="lbl-mining-speed" style="font-size:.75rem;color:#666;margin-top:5px">Speed: 3.00 ZN/Day</div>
+    </div>
+    <button class="main-btn" id="btn-start-mine" onclick="toggleMining();playTick()">Start Mining</button>
     <button class="secondary-btn" id="btn-back-miner" onclick="showScreen('main-menu');playTick()">Back</button>
 </div></div>
 
+<!-- REFERRAL SCREEN (NEW) -->
+<div id="referral-screen" class="screen-container"><div class="glass-card"><h3 id="ref-title">Invite Friends</h3>
+    <div class="digital-screen-box" style="margin-top:20px">
+        <div id="lbl-invited-count" style="font-size:0.75rem;color:#888;letter-spacing:1px;margin-bottom:5px">FRIENDS INVITED</div>
+        <div class="digital-font-big" id="referral-count">0</div>
+        <div id="lbl-ref-reward" style="font-size:.75rem;color:#666;margin-top:5px">Reward: 10 ZN / Friend</div>
+    </div>
+    <div class="input-group" style="margin-top:10px">
+        <label id="lbl-your-link">Your Invite Link</label>
+        <input type="text" id="ref-link-input" readonly class="custom-input" style="font-size:0.8rem; text-align:center; color:var(--accent-color); font-weight:bold;">
+    </div>
+    <button class="main-btn" id="btn-share-ref" onclick="shareRef()">Invite Friend</button>
+    <button class="secondary-btn" id="btn-copy-ref" onclick="copyRef()">Copy Link</button>
+    <button class="secondary-btn" id="btn-back-ref" onclick="showScreen('main-menu');playTick()">Back</button>
+</div></div>
+
 <div id="wallet-screen" class="screen-container"><div class="glass-card"><h3 id="wallet-title">My Wallet</h3>
-    <div style="font-size:2.5rem;color:var(--success-color);font-weight:900;margin:20px 0">$0.00</div>
+    <div style="font-size:2.5rem;color:var(--success-color);font-weight:900;margin:20px 0" id="wallet-total-display">0.0000 ZN</div>
     <p id="lbl-total-balance" style="margin-bottom:20px">Total Balance</p>
     <button class="secondary-btn" id="btn-back-wallet" onclick="showScreen('main-menu');playTick()">Back to Menu</button>
 </div></div>
@@ -174,47 +174,58 @@ body{background:linear-gradient(135deg,#f5f7fa 0%,#c3cfe2 100%);color:var(--text
 </div></div>
 
 <script>
-let audioCtx, miningBal=0, isMining=false, isMember=false;
+let audioCtx, miningBal=0, isMining=false, miningInterval;
+// BOT USERNAME (Replace this with your actual bot username)
+const BOT_USERNAME = "Zeno_App_Bot"; 
 const WORKER_URL = "https://zenoopenal.zeno-openal.workers.dev";
 const tg=window.Telegram?.WebApp;
 if(tg){tg.expand();tg.enableClosingConfirmation();}
 
 const i18n={
  en:{m:["In an era where time is currency...","Digital lives scattered fragments.","Searching for unity.","What if chaos turned to harmony?","<span class='highlight'>Zeno Core</span>: Quantum Singularity.","One interface for health, wealth, heart.","Intelligence that understands *you*.","Not just an app. Your new reality.","<div class='warning-box'>⚠️ Welcome to Alpha</div>"],
- btns:"Skip >>",ft:"Identity Verification",lp:"Tap to upload",lf:"First Name",ll:"Last Name",lw:"Wallet Addr",wm:"Real humans only.",bs:"Save Profile",mt:"Zeno Ecosystem",lm:"Mined (ZN)",lu:"Balance (USDT)",mm:"Mine",mr:"Referral",mw:"Wallet",mtr:"Transport",ms:"Services",mpa:"Post Ad",mb:"Business",ml:"Links",msp:"Support",mva:"Ads",md:"Dating",mnt:"Cloud Mining",lle:"LIVE EARNINGS",lms:"Speed: 3.00/Day",bsm:"Start Mining",bb:"Back",wt:"My Wallet",ltb:"Total Balance",bbm:"Back to Menu",dst:"Dating Profile",dsd:"Complete details.",la:"Age",lh:"Height",lj:"Job",lb:"Bio",bfm:"Find Match",bdc:"Cancel",ftt:"Matches",bed:"Exit Dating", lc:"Official Channel", bj:"Join", bv:"Check"},
+ btns:"Skip >>",ft:"Identity Verification",lp:"Tap to upload",lf:"First Name",ll:"Last Name",lw:"Wallet Addr",wm:"Real humans only.",bs:"Save Profile",mt:"Zeno Ecosystem",lm:"Mined (ZN)",lu:"Balance (USDT)",mm:"Mine",mr:"Referral",mw:"Wallet",mtr:"Transport",ms:"Services",mpa:"Post Ad",mb:"Business",ml:"Links",msp:"Support",mva:"Ads",md:"Dating",mnt:"Cloud Mining",lle:"LIVE EARNINGS",lms:"Speed: 3.00/Day",bsm:"Start Mining",bst:"Stop Mining",bb:"Back",wt:"My Wallet",ltb:"Total Balance",bbm:"Back to Menu",dst:"Dating Profile",dsd:"Complete details.",la:"Age",lh:"Height",lj:"Job",lb:"Bio",bfm:"Find Match",bdc:"Cancel",ftt:"Matches",bed:"Exit Dating",
+ rft:"Invite Friends",lic:"FRIENDS INVITED",lrr:"Reward: 10 ZN / Friend",lyl:"Your Invite Link",bsr:"Invite Friend",bcr:"Copy Link",bbr:"Back"},
  fa:{m:["در عصری که زمان ارزشمندترین داراییست...","زندگی دیجیتال ما تکه‌تکه شده.","به دنبال یکپارچگی هستیم.","اگر آشوب به نظم بدل شود چه؟","<span class='highlight'>زنو کور</span>: یگانگی کوانتومی.","یک درگاه برای سلامت، ثروت و قلب شما.","هوشی که شما را می‌فهمد.","این واقعیت جدید شماست.","<div class='warning-box'>⚠️ نسخه آلفا</div>"],
- btns:"رد کردن >>",ft:"احراز هویت",lp:"آپلود عکس",lf:"نام",ll:"نام خانوادگی",lw:"آدرس کیف پول",wm:"فقط انسان‌های واقعی.",bs:"ثبت پروفایل",mt:"اکوسیستم زنو",lm:"استخراج (ZN)",lu:"موجودی (USDT)",mm:"استخراج",mr:"رفرال",mw:"کیف پول",mtr:"حمل‌ونقل",ms:"خدمات",mpa:"آگهی",mb:"کسب‌وکار",ml:"لینک‌ها",msp:"پشتیبانی",mva:"تبلیغات",md:"همسریابی",mnt:"استخراج ابری",lle:"درآمد لحظه‌ای",lms:"سرعت: ۳.۰۰/روز",bsm:"شروع",bb:"بازگشت",wt:"کیف پول من",ltb:"موجودی کل",bbm:"منوی اصلی",dst:"پروفایل همسریابی",dsd:"تکمیل مشخصات.",la:"سن",lh:"قد",lj:"شغل",lb:"درباره من",bfm:"جستجو",bdc:"لغو",ftt:"پیشنهادها",bed:"خروج", lc:"کانال رسمی", bj:"عضویت", bv:"بررسی"},
+ btns:"رد کردن >>",ft:"احراز هویت",lp:"آپلود عکس",lf:"نام",ll:"نام خانوادگی",lw:"آدرس کیف پول",wm:"فقط انسان‌های واقعی.",bs:"ثبت پروفایل",mt:"اکوسیستم زنو",lm:"استخراج (ZN)",lu:"موجودی (USDT)",mm:"استخراج",mr:"رفرال",mw:"کیف پول",mtr:"حمل‌ونقل",ms:"خدمات",mpa:"آگهی",mb:"کسب‌وکار",ml:"لینک‌ها",msp:"پشتیبانی",mva:"تبلیغات",md:"همسریابی",mnt:"استخراج ابری",lle:"درآمد لحظه‌ای",lms:"سرعت: ۳.۰۰/روز",bsm:"شروع",bst:"توقف",bb:"بازگشت",wt:"کیف پول من",ltb:"موجودی کل",bbm:"منوی اصلی",dst:"پروفایل همسریابی",dsd:"تکمیل مشخصات.",la:"سن",lh:"قد",lj:"شغل",lb:"درباره من",bfm:"جستجو",bdc:"لغو",ftt:"پیشنهادها",bed:"خروج",
+ rft:"دعوت از دوستان",lic:"تعداد دعوت‌شدگان",lrr:"پاداش: ۱۰ زنو / نفر",lyl:"لینک دعوت شما",bsr:"دعوت از دوست",bcr:"کپی لینک",bbr:"بازگشت"},
  ar:{m:["في عصر الوقت أغلى العملات...","حياتنا الرقمية شظايا.","نبحث عن الوحدة.","ماذا لو تحولت الفوضى لنظام؟","<span class='highlight'>Zeno Core</span>: التفرد الكمي.","واجهة لصحتك، ثروتك، قلبك.","ذكاء يفهمك.","واقعك الجديد.","<div class='warning-box'>⚠️ نسخة ألفا</div>"],
- btns:"تخطى >>",ft:"التحقق من الهوية",lp:"تحميل صورة",lf:"الاسم",ll:"اللقب",lw:"المحفظة",wm:"للبشر الحقيقيين فقط.",bs:"حفظ",mt:"نظام زنو",lm:"تعدين (ZN)",lu:"رصيد (USDT)",mm:"تعدين",mr:"إحالة",mw:"محفظة",mtr:"نقل",ms:"خدمات",mpa:"إعلان",mb:"أعمال",ml:"روابط",msp:"دعم",mva:"إعلانات",md:"مواعدة",mnt:"تعدين سحابي",lle:"أرباح حية",lms:"السرعة: 3.00/يوم",bsm:"بدء",bb:"رجوع",wt:"محفظتي",ltb:"إجمالي الرصيد",bbm:"للقائمة",dst:"ملف المواعدة",dsd:"أكمل البيانات.",la:"العمر",lh:"الطول",lj:"العمل",lb:"نبذة",bfm:"بحث",bdc:"إلغاء",ftt:"المطابقات",bed:"خروج", lc:"القناة الرسمية", bj:"انضمام", bv:"تحقق"},
+ btns:"تخطى >>",ft:"التحقق من الهوية",lp:"تحميل صورة",lf:"الاسم",ll:"اللقب",lw:"المحفظة",wm:"للبشر الحقيقيين فقط.",bs:"حفظ",mt:"نظام زنو",lm:"تعدين (ZN)",lu:"رصيد (USDT)",mm:"تعدين",mr:"إحالة",mw:"محفظة",mtr:"نقل",ms:"خدمات",mpa:"إعلان",mb:"أعمال",ml:"روابط",msp:"دعم",mva:"إعلانات",md:"مواعدة",mnt:"تعدين سحابي",lle:"أرباح حية",lms:"السرعة: 3.00/يوم",bsm:"بدء",bst:"توقف",bb:"رجوع",wt:"محفظتي",ltb:"إجمالي الرصيد",bbm:"للقائمة",dst:"ملف المواعدة",dsd:"أكمل البيانات.",la:"العمر",lh:"الطول",lj:"العمل",lb:"نبذة",bfm:"بحث",bdc:"إلغاء",ftt:"المطابقات",bed:"خروج",
+ rft:"دعوة الأصدقاء",lic:"الأصدقاء المدعوون",lrr:"المكافأة: 10 ZN / صديق",lyl:"رابط الدعوة الخاص بك",bsr:"دعوة صديق",bcr:"نسخ الرابط",bbr:"رجوع"},
  es:{m:["En una era donde el tiempo es oro...","Vidas digitales fragmentadas.","Buscando unidad.","¿Y si el caos fuera armonía?","<span class='highlight'>Zeno Core</span>: Singularidad Cuántica.","Salud, riqueza, corazón.","Inteligencia que te entiende.","Tu nueva realidad.","<div class='warning-box'>⚠️ Fase Alpha</div>"],
- btns:"Saltar >>",ft:"Identidad",lp:"Subir foto",lf:"Nombre",ll:"Apellido",lw:"Billetera",wm:"Solo humanos.",bs:"Guardar",mt:"Ecosistema Zeno",lm:"Minado (ZN)",lu:"Saldo (USDT)",mm:"Minar",mr:"Referidos",mw:"Billetera",mtr:"Transporte",ms:"Servicios",mpa:"Publicar",mb:"Negocios",ml:"Enlaces",msp:"Soporte",mva:"Anuncios",md:"Citas",mnt:"Minería Nube",lle:"GANANCIAS",lms:"Velocidad: 3.00/Día",bsm:"Iniciar",bb:"Volver",wt:"Mi Billetera",ltb:"Saldo Total",bbm:"Menú",dst:"Perfil Citas",dsd:"Detalles.",la:"Edad",lh:"Altura",lj:"Trabajo",lb:"Bio",bfm:"Buscar",bdc:"Cancelar",ftt:"Parejas",bed:"Salir", lc:"Canal Oficial", bj:"Unirse", bv:"Verificar"},
+ btns:"Saltar >>",ft:"Identidad",lp:"Subir foto",lf:"Nombre",ll:"Apellido",lw:"Billetera",wm:"Solo humanos.",bs:"Guardar",mt:"Ecosistema Zeno",lm:"Minado (ZN)",lu:"Saldo (USDT)",mm:"Minar",mr:"Referidos",mw:"Billetera",mtr:"Transporte",ms:"Servicios",mpa:"Publicar",mb:"Negocios",ml:"Enlaces",msp:"Soporte",mva:"Anuncios",md:"Citas",mnt:"Minería Nube",lle:"GANANCIAS",lms:"Velocidad: 3.00/Día",bsm:"Iniciar",bst:"Detener",bb:"Volver",wt:"Mi Billetera",ltb:"Saldo Total",bbm:"Menú",dst:"Perfil Citas",dsd:"Detalles.",la:"Edad",lh:"Altura",lj:"Trabajo",lb:"Bio",bfm:"Buscar",bdc:"Cancelar",ftt:"Parejas",bed:"Salir",
+ rft:"Invitar Amigos",lic:"AMIGOS INVITADOS",lrr:"Recompensa: 10 ZN / Amigo",lyl:"Tu Enlace de Invitación",bsr:"Invitar",bcr:"Copiar",bbr:"Volver"},
  ru:{m:["Эпоха, где время — валюта...","Цифровая жизнь разбита.","Ищем единство.","Хаос станет гармонией?","<span class='highlight'>Zeno Core</span>: Квантовая Сингулярность.","Здоровье, богатство, сердце.","Интеллект понимает вас.","Новая реальность.","<div class='warning-box'>⚠️ Альфа-версия</div>"],
- btns:"Пропустить >>",ft:"Верификация",lp:"Загрузить фото",lf:"Имя",ll:"Фамилия",lw:"Кошелек",wm:"Только люди.",bs:"Сохранить",mt:"Экосистема Zeno",lm:"Добыто (ZN)",lu:"Баланс (USDT)",mm:"Майнинг",mr:"Реферал",mw:"Кошелек",mtr:"Транспорт",ms:"Услуги",mpa:"Объявления",mb:"Бизнес",ml:"Ссылки",msp:"Помощь",mva:"Реклама",md:"Знакомства",mnt:"Облачный майнинг",lle:"ДОХОД LIVE",lms:"Скорость: 3.00/День",bsm:"Начать",bb:"Назад",wt:"Мой кошелек",ltb:"Баланс",bbm:"В меню",dst:"Профиль",dsd:"Данные.",la:"Возраст",lh:"Рост",lj:"Работа",lb:"О себе",bfm:"Искать",bdc:"Отмена",ftt:"Пары",bed:"Выход", lc:"Канал", bj:"Войти", bv:"Проверить"},
+ btns:"Пропустить >>",ft:"Верификация",lp:"Загрузить фото",lf:"Имя",ll:"Фамилия",lw:"Кошелек",wm:"Только люди.",bs:"Сохранить",mt:"Экосистема Zeno",lm:"Добыто (ZN)",lu:"Баланс (USDT)",mm:"Майнинг",mr:"Реферал",mw:"Кошелек",mtr:"Транспорт",ms:"Услуги",mpa:"Объявления",mb:"Бизнес",ml:"Ссылки",msp:"Помощь",mva:"Реклама",md:"Знакомства",mnt:"Облачный майнинг",lle:"ДОХОД LIVE",lms:"Скорость: 3.00/День",bsm:"Начать",bst:"Стоп",bb:"Назад",wt:"Мой кошелек",ltb:"Баланс",bbm:"В меню",dst:"Профиль",dsd:"Данные.",la:"Возраст",lh:"Рост",lj:"Работа",lb:"О себе",bfm:"Искать",bdc:"Отмена",ftt:"Пары",bed:"Выход",
+ rft:"Пригласить друзей",lic:"ПРИГЛАШЕНО",lrr:"Награда: 10 ZN / Друг",lyl:"Ваша ссылка",bsr:"Пригласить",bcr:"Копировать",bbr:"Назад"},
  de:{m:["In einer Ära der Zeitwährung...","Digitales Leben zerfallen.","Suche nach Einheit.","Chaos zu Harmonie?","<span class='highlight'>Zeno Core</span>: Quanten-Singularität.","Gesundheit, Reichtum, Herz.","Intelligenz, die dich versteht.","Deine neue Realität.","<div class='warning-box'>⚠️ Alpha-Phase</div>"],
- btns:"Überspringen >>",ft:"Identität",lp:"Foto hochladen",lf:"Vorname",ll:"Nachname",lw:"Wallet",wm:"Nur Menschen.",bs:"Speichern",mt:"Zeno Ökosystem",lm:"Gemint (ZN)",lu:"Guthaben (USDT)",mm:"Mining",mr:"Referral",mw:"Wallet",mtr:"Verkehr",ms:"Dienste",mpa:"Anzeige",mb:"Geschäft",ml:"Links",msp:"Support",mva:"Werbung",md:"Dating",mnt:"Cloud Mining",lle:"LIVE GEWINN",lms:"Speed: 3.00/Tag",bsm:"Starten",bb:"Zurück",wt:"Mein Wallet",ltb:"Gesamt",bbm:"Menü",dst:"Dating Profil",dsd:"Details.",la:"Alter",lh:"Größe",lj:"Beruf",lb:"Über mich",bfm:"Suchen",bdc:"Abbrechen",ftt:"Matches",bed:"Verlassen", lc:"Kanal", bj:"Beitreten", bv:"Prüfen"},
+ btns:"Überspringen >>",ft:"Identität",lp:"Foto hochladen",lf:"Vorname",ll:"Nachname",lw:"Wallet",wm:"Nur Menschen.",bs:"Speichern",mt:"Zeno Ökosystem",lm:"Gemint (ZN)",lu:"Guthaben (USDT)",mm:"Mining",mr:"Referral",mw:"Wallet",mtr:"Verkehr",ms:"Dienste",mpa:"Anzeige",mb:"Geschäft",ml:"Links",msp:"Support",mva:"Werbung",md:"Dating",mnt:"Cloud Mining",lle:"LIVE GEWINN",lms:"Speed: 3.00/Tag",bsm:"Starten",bst:"Stopp",bb:"Zurück",wt:"Mein Wallet",ltb:"Gesamt",bbm:"Menü",dst:"Dating Profil",dsd:"Details.",la:"Alter",lh:"Größe",lj:"Beruf",lb:"Über mich",bfm:"Suchen",bdc:"Abbrechen",ftt:"Matches",bed:"Verlassen",
+ rft:"Freunde einladen",lic:"FREUNDE EINGELADEN",lrr:"Belohnung: 10 ZN / Freund",lyl:"Dein Einladungslink",bsr:"Einladen",bcr:"Kopieren",bbr:"Zurück"},
  fr:{m:["L'ère où le temps est monnaie...","Vies numériques éparses.","Cherchant l'unité.","Si le chaos devenait harmonie ?","<span class='highlight'>Zeno Core</span> : Singularité Quantique.","Santé, richesse, cœur.","L'intelligence vous comprend.","Votre nouvelle réalité.","<div class='warning-box'>⚠️ Phase Alpha</div>"],
- btns:"Passer >>",ft:"Vérification",lp:"Ajouter photo",lf:"Prénom",ll:"Nom",lw:"Wallet",wm:"Humains seulement.",bs:"Sauvegarder",mt:"Écosystème Zeno",lm:"Miné (ZN)",lu:"Solde (USDT)",mm:"Minage",mr:"Parrainage",mw:"Portefeuille",mtr:"Transport",ms:"Services",mpa:"Annonce",mb:"Affaires",ml:"Liens",msp:"Support",mva:"Pubs",md:"Rencontres",mnt:"Minage Cloud",lle:"GAIN DIRECT",lms:"Vitesse: 3.00/Jour",bsm:"Démarrer",bb:"Retour",wt:"Mon Portefeuille",ltb:"Total",bbm:"Menu",dst:"Profil",dsd:"Détails.",la:"Âge",lh:"Taille",lj:"Emploi",lb:"À propos",bfm:"Trouver",bdc:"Annuler",ftt:"Matchs",bed:"Quitter", lc:"Canal", bj:"Rejoindre", bv:"Vérifier"},
+ btns:"Passer >>",ft:"Vérification",lp:"Ajouter photo",lf:"Prénom",ll:"Nom",lw:"Wallet",wm:"Humains seulement.",bs:"Sauvegarder",mt:"Écosystème Zeno",lm:"Miné (ZN)",lu:"Solde (USDT)",mm:"Minage",mr:"Parrainage",mw:"Portefeuille",mtr:"Transport",ms:"Services",mpa:"Annonce",mb:"Affaires",ml:"Liens",msp:"Support",mva:"Pubs",md:"Rencontres",mnt:"Minage Cloud",lle:"GAIN DIRECT",lms:"Vitesse: 3.00/Jour",bsm:"Démarrer",bst:"Arrêter",bb:"Retour",wt:"Mon Portefeuille",ltb:"Total",bbm:"Menu",dst:"Profil",dsd:"Détails.",la:"Âge",lh:"Taille",lj:"Emploi",lb:"À propos",bfm:"Trouver",bdc:"Annuler",ftt:"Matchs",bed:"Quitter",
+ rft:"Inviter des amis",lic:"AMIS INVITÉS",lrr:"Récompense: 10 ZN / Ami",lyl:"Votre lien d'invitation",bsr:"Inviter",bcr:"Copier",bbr:"Retour"},
  zh:{m:["在这个时间即货币的时代...","数字生活支离破碎。","寻找统一。","如果混乱变成和谐？","<span class='highlight'>Zeno Core</span>：量子奇点。","健康、财富、心灵。","懂你的智能。","你的新现实。","<div class='warning-box'>⚠️ Alpha 阶段</div>"],
- btns:"跳过 >>",ft:"身份验证",lp:"上传照片",lf:"名字",ll:"姓氏",lw:"钱包地址",wm:"仅限真人。",bs:"保存",mt:"Zeno 生态",lm:"已开采 (ZN)",lu:"余额 (USDT)",mm:"挖矿",mr:"推荐",mw:"钱包",mtr:"交通",ms:"服务",mpa:"广告",mb:"商业",ml:"链接",msp:"支持",mva:"看广告",md:"约会",mnt:"云挖矿",lle:"实时收益",lms:"速度: 3.00/天",bsm:"开始",bb:"返回",wt:"我的钱包",ltb:"总余额",bbm:"菜单",dst:"约会资料",dsd:"完善。",la:"年龄",lh:"身高",lj:"职业",lb:"简介",bfm:"查找",bdc:"取消",ftt:"匹配",bed:"退出", lc:"官方频道", bj:"加入", bv:"检查"},
+ btns:"跳过 >>",ft:"身份验证",lp:"上传照片",lf:"名字",ll:"姓氏",lw:"钱包地址",wm:"仅限真人。",bs:"保存",mt:"Zeno 生态",lm:"已开采 (ZN)",lu:"余额 (USDT)",mm:"挖矿",mr:"推荐",mw:"钱包",mtr:"交通",ms:"服务",mpa:"广告",mb:"商业",ml:"链接",msp:"支持",mva:"看广告",md:"约会",mnt:"云挖矿",lle:"实时收益",lms:"速度: 3.00/天",bsm:"开始",bst:"停止",bb:"返回",wt:"我的钱包",ltb:"总余额",bbm:"菜单",dst:"约会资料",dsd:"完善。",la:"年龄",lh:"身高",lj:"职业",lb:"简介",bfm:"查找",bdc:"取消",ftt:"匹配",bed:"退出",
+ rft:"邀请朋友",lic:"邀请的朋友",lrr:"奖励：10 ZN / 朋友",lyl:"您的邀请链接",bsr:"邀请",bcr:"复制",bbr:"返回"},
  ja:{m:["時が通貨である時代...","断片化したデジタルライフ。","統合を求めて。","混沌が調和に変わったら？","<span class='highlight'>Zeno Core</span>：量子特異点。","健康、富、心。","あなたを理解する知能。","新しい現実。","<div class='warning-box'>⚠️ アルファフェーズ</div>"],
- btns:"スキップ >>",ft:"本人確認",lp:"写真アップロード",lf:"名",ll:"姓",lw:"ウォレット",wm:"人間のみ。",bs:"保存",mt:"Zeno エコシステム",lm:"採掘済み (ZN)",lu:"残高 (USDT)",mm:"マイニング",mr:"紹介",mw:"ウォレット",mtr:"交通",ms:"サービス",mpa:"広告",mb:"ビジネス",ml:"リンク",msp:"サポート",mva:"広告閲覧",md:"デート",mnt:"クラウドマイニング",lle:"ライブ収益",lms:"速度: 3.00/日",bsm:"開始",bb:"戻る",wt:"ウォレット",ltb:"総残高",bbm:"メニュー",dst:"プロフィール",dsd:"詳細。",la:"年齢",lh:"身長",lj:"職業",lb:"自己紹介",bfm:"検索",bdc:"キャンセル",ftt:"マッチ",bed:"終了", lc:"公式チャンネル", bj:"参加", bv:"確認"},
+ btns:"スキップ >>",ft:"本人確認",lp:"写真アップロード",lf:"名",ll:"姓",lw:"ウォレット",wm:"人間のみ。",bs:"保存",mt:"Zeno エコシステム",lm:"採掘済み (ZN)",lu:"残高 (USDT)",mm:"マイニング",mr:"紹介",mw:"ウォレット",mtr:"交通",ms:"サービス",mpa:"広告",mb:"ビジネス",ml:"リンク",msp:"サポート",mva:"広告閲覧",md:"デート",mnt:"クラウドマイニング",lle:"ライブ収益",lms:"速度: 3.00/日",bsm:"開始",bst:"停止",bb:"戻る",wt:"ウォレット",ltb:"総残高",bbm:"メニュー",dst:"プロフィール",dsd:"詳細。",la:"年齢",lh:"身長",lj:"職業",lb:"自己紹介",bfm:"検索",bdc:"キャンセル",ftt:"マッチ",bed:"終了",
+ rft:"友達を招待",lic:"招待された友達",lrr:"報酬: 10 ZN / 友達",lyl:"招待リンク",bsr:"招待する",bcr:"コピー",bbr:"戻る"},
  ko:{m:["시간이 화폐인 시대...","파편화된 디지털 삶.","통합을 찾아서.","혼돈이 조화가 된다면?","<span class='highlight'>Zeno Core</span>: 양자 특이점.","건강, 부, 마음.","당신을 이해하는 지능.","새로운 현실.","<div class='warning-box'>⚠️ 알파 단계</div>"],
- btns:"건너뛰기 >>",ft:"신원 확인",lp:"사진 업로드",lf:"이름",ll:"성",lw:"지갑 주소",wm:"실제 사람만.",bs:"저장",mt:"Zeno 생태계",lm:"채굴됨 (ZN)",lu:"잔액 (USDT)",mm:"채굴",mr:"추천",mw:"지갑",mtr:"교통",ms:"서비스",mpa:"광고",mb:"비즈니스",ml:"링크",msp:"지원",mva:"광고 보기",md:"데이트",mnt:"클라우드 마이닝",lle:"실시간 수익",lms:"속도: 3.00/일",bsm:"시작",bb:"뒤로",wt:"내 지갑",ltb:"총 잔액",bbm:"메뉴",dst:"프로필",dsd:"세부 정보.",la:"나이",lh:"키",lj:"직업",lb:"소개",bfm:"찾기",bdc:"취소",ftt:"매칭",bed:"종료", lc:"공식 채널", bj:"참여", bv:"확인"}
+ btns:"건너뛰기 >>",ft:"신원 확인",lp:"사진 업로드",lf:"이름",ll:"성",lw:"지갑 주소",wm:"실제 사람만.",bs:"저장",mt:"Zeno 생태계",lm:"채굴됨 (ZN)",lu:"잔액 (USDT)",mm:"채굴",mr:"추천",mw:"지갑",mtr:"교통",ms:"서비스",mpa:"광고",mb:"비즈니스",ml:"링크",msp:"지원",mva:"광고 보기",md:"데이트",mnt:"클라우드 마이닝",lle:"실시간 수익",lms:"속도: 3.00/일",bsm:"시작",bst:"중지",bb:"뒤로",wt:"내 지갑",ltb:"총 잔액",bbm:"메뉴",dst:"프로필",dsd:"세부 정보.",la:"나이",lh:"키",lj:"직업",lb:"소개",bfm:"찾기",bdc:"취소",ftt:"매칭",bed:"종료",
+ rft:"친구 초대",lic:"초대된 친구",lrr:"보상: 10 ZN / 친구",lyl:"초대 링크",bsr:"초대하기",bcr:"복사",bbr:"뒤로"}
 };
 
 const mapId={
  "btn-skip-intro":"btns","form-title":"ft","lbl-photo":"lp","lbl-fname":"lf","lbl-lname":"ll","lbl-wallet":"lw","warning-msg":"wm","btn-submit":"bs","menu-title":"mt","lbl-mined":"lm","lbl-usdt":"lu","m-mine":"mm","m-referral":"mr","m-wallet":"mw","m-transport":"mtr","m-services":"ms","m-postad":"mpa","m-business":"mb","m-links":"ml","m-support":"msp","m-viewads":"mva","m-dating":"md","miner-title":"mnt","lbl-live-earnings":"lle","lbl-mining-speed":"lms","btn-start-mine":"bsm","btn-back-miner":"bb","wallet-title":"wt","lbl-total-balance":"ltb","btn-back-wallet":"bbm","date-setup-title":"dst","date-setup-desc":"dsd","lbl-age":"la","lbl-height":"lh","lbl-job":"lj","lbl-bio":"lb","btn-find-match":"bfm","btn-dating-cancel":"bdc","feed-title":"ftt","btn-exit-dating":"bed",
- "lbl-channel":"lc"
+ "ref-title":"rft", "lbl-invited-count":"lic", "lbl-ref-reward":"lrr", "lbl-your-link":"lyl", "btn-share-ref":"bsr", "btn-copy-ref":"bcr", "btn-back-ref":"bbr"
 };
-const langBtns={en:{j:"Join",v:"Check"},fa:{j:"عضویت",v:"بررسی"},ar:{j:"انضمام",v:"تحقق"},es:{j:"Unirse",v:"Verificar"},ru:{j:"Войти",v:"Проверить"},de:{j:"Beitreten",v:"Prüfen"},fr:{j:"Rejoindre",v:"Vérifier"},zh:{j:"加入",v:"检查"},ja:{j:"参加",v:"確認"},ko:{j:"참여",v:"확인"}};
 
 const playTick=()=>{if(!audioCtx)try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);o.frequency.setValueAtTime(800,audioCtx.currentTime);g.gain.setValueAtTime(.05,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.05);o.start();o.stop(audioCtx.currentTime+.05)};
 function showScreen(id){document.querySelectorAll('.screen-container').forEach(e=>e.classList.remove('active'));document.getElementById(id).classList.add('active')}
+let currLang = 'en';
 function selectLang(l){
-    playTick();const t=i18n[l]||i18n.en;const isRTL=(l==='fa'||l==='ar');document.body.style.direction=isRTL?'rtl':'ltr';
-    document.querySelectorAll('.glass-card,.menu-item,.input-group,.profile-alert,.channel-check-box').forEach(e=>{e.style.textAlign=isRTL?'right':(e.classList.contains('menu-item')?'center':'left');if(e.classList.contains('menu-item'))e.style.direction=isRTL?'rtl':'ltr'});
+    playTick();currLang=l;const t=i18n[l]||i18n.en;const isRTL=(l==='fa'||l==='ar');document.body.style.direction=isRTL?'rtl':'ltr';
+    document.querySelectorAll('.glass-card,.menu-item,.input-group,.profile-alert').forEach(e=>{e.style.textAlign=isRTL?'right':(e.classList.contains('menu-item')?'center':'left');if(e.classList.contains('menu-item'))e.style.direction=isRTL?'rtl':'ltr'});
     for(const[k,v]of Object.entries(mapId)){const el=document.getElementById(k);if(el)el.innerHTML=t[v]||t[k]}
-    const lb=langBtns[l]||langBtns.en;document.querySelector('.btn-join').innerText=lb.j;document.querySelector('.btn-verify').innerText=lb.v;
     const sc=document.getElementById('scroll-content');
     if(sc){sc.innerHTML='';(t.m||i18n.en.m).forEach(line=>sc.innerHTML+=`<div class="story-line">${line}</div>`);showScreen('manifesto');sc.style.animation='none';sc.offsetHeight;sc.style.animation='scrollUp 45s linear forwards'}
     setTimeout(()=>{if(document.getElementById('manifesto').classList.contains('active')){showScreen('profile');loadTgUser()}},44000)
@@ -232,82 +243,79 @@ function loadTgUser(){
         }
     }
 }
-async function checkMembership(){
-    playTick();
-    const icon = document.getElementById('channel-status-icon');
-    
-    // 1. Check if inside Telegram
-    if(!tg.initData) {
-        alert('Telegram Data Not Found. Please open in Telegram Bot.');
-        return;
-    }
 
-    // 2. Set Loading State
-    icon.className = "fa-solid fa-spinner fa-spin"; 
-    icon.style.color = "gray";
-
-    try {
-        // 3. Real Fetch to Worker
-        const res = await fetch(WORKER_URL + "/check-member", {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ initData: tg.initData })
-        });
-
-        // 4. Handle Response
-        if(res.ok) {
-            const data = await res.json();
-            if(data.is_member || data.ok) {
-                isMember = true;
-                icon.className = "fa-solid fa-circle-check";
-                icon.style.color = "var(--success-color)";
-            } else {
-                isMember = false;
-                icon.className = "fa-solid fa-circle-xmark";
-                icon.style.color = "var(--danger-color)";
-                alert('Not a member yet. Please Join.');
-            }
-        } else {
-            throw new Error('Server Error');
-        }
-    } catch(e) {
-        console.error(e);
-        icon.className = "fa-solid fa-triangle-exclamation";
-        icon.style.color = "var(--danger-color)";
-        alert('Connection Failed. Ensure Worker is deployed.');
-    }
-}
 async function syncProfile(){
     playTick();
     const fname = document.getElementById('fname').value;
     if(!fname){alert('Name required');return;}
-    
-    if(!tg.initData) {
-        showScreen('main-menu');
-        return;
-    }
-
-    const payload = {
-        initData: tg.initData,
-        wallet: document.getElementById('wallet-addr').value,
-        fname: fname,
-        lname: document.getElementById('lname').value
-    };
-
-    try {
-        await fetch(WORKER_URL + "/auth", {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify(payload)
-        });
-        showScreen('main-menu');
-    } catch(e) {
-        alert('Failed to save profile. Check connection.');
-    }
+    if(!tg.initData) {showScreen('main-menu');return;}
+    const payload = {initData: tg.initData, wallet: document.getElementById('wallet-addr').value, fname: fname, lname: document.getElementById('lname').value};
+    try {await fetch(WORKER_URL + "/auth", {method: 'POST',headers: {'Content-Type': 'application/json'},body: JSON.stringify(payload)});showScreen('main-menu');} 
+    catch(e) {alert('Failed to save profile.');}
 }
 
 const handleImg=e=>{const f=e.target.files[0];if(f){const r=new FileReader();r.onload=ev=>{document.getElementById('profile-preview').src=ev.target.result;document.getElementById('profile-preview').style.display='block';document.getElementById('upload-icon').style.display='none'};r.readAsDataURL(f)}}
-const startMine=()=>{if(isMining)return;isMining=true;document.getElementById('miner-animation').classList.add('active');document.getElementById('btn-start-mine').disabled=true;document.getElementById('btn-start-mine').style.opacity=".7";setInterval(()=>{miningBal+=.00000015;document.getElementById('miner-counter').innerText=miningBal.toFixed(8);document.getElementById('main-balance-display').innerText=miningBal.toFixed(4)},100)};
+
+// Mining Logic - EXACTLY 3.00 ZN PER DAY
+function toggleMining(){
+    const btn = document.getElementById('btn-start-mine');
+    const t = i18n[currLang] || i18n.en;
+    if(!isMining){
+        isMining=true;
+        document.getElementById('miner-animation').classList.add('active');
+        btn.innerText = t.bst || "Stop Mining";
+        btn.style.background = "var(--danger-color)";
+        miningInterval = setInterval(()=>{
+            miningBal += 0.00000347;
+            const formatted = miningBal.toFixed(8);
+            document.getElementById('miner-counter').innerText = formatted;
+            document.getElementById('main-balance-display').innerText = formatted;
+            document.getElementById('wallet-total-display').innerText = formatted + " ZN";
+        }, 100);
+    } else {
+        isMining=false;
+        document.getElementById('miner-animation').classList.remove('active');
+        btn.innerText = t.bsm || "Start Mining";
+        btn.style.background = "#2d2447";
+        clearInterval(miningInterval);
+    }
+}
+
+// REAL REFERRAL SYSTEM
+function initReferral() {
+    let userId = "123456789"; // Default fallback
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        userId = tg.initDataUnsafe.user.id;
+    }
+    const inviteLink = `https://t.me/${BOT_USERNAME}?start=ref_${userId}`;
+    document.getElementById('ref-link-input').value = inviteLink;
+    // Note: To show real invited count, you need a backend database.
+    // Currently set to 0 as per static file limitations.
+    document.getElementById('referral-count').innerText = "0"; 
+}
+
+function copyRef() {
+    playTick();
+    const copyText = document.getElementById("ref-link-input");
+    copyText.select();
+    copyText.setSelectionRange(0, 99999);
+    navigator.clipboard.writeText(copyText.value).then(() => {
+        alert("Link Copied!");
+    });
+}
+
+function shareRef() {
+    playTick();
+    const inviteLink = document.getElementById('ref-link-input').value;
+    const msg = `Join Zeno Core and mine crypto! 🚀\n${inviteLink}`;
+    const url = `https://t.me/share/url?url=${encodeURIComponent(inviteLink)}&text=${encodeURIComponent("Join Zeno Core! 💎")}`;
+    if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(url);
+    } else {
+        window.open(url, '_blank');
+    }
+}
+
 const goToDating=()=>{const a=document.getElementById('my-age');if(a&&a.value){showScreen('dating-feed');if(document.getElementById('card-container').innerHTML.includes('Load'))nxtCard()}else showScreen('dating-setup')}
 const saveDating=()=>{if(!document.getElementById('my-age').value){alert('Age required');return}showScreen('dating-feed');nxtCard()}
 const mock=[{n:"Sarah",a:24,j:"Designer",i:"https://randomuser.me/api/portraits/women/44.jpg"},{n:"Mina",a:22,j:"Student",i:"https://randomuser.me/api/portraits/women/65.jpg"},{n:"Ali",a:28,j:"Developer",i:"https://randomuser.me/api/portraits/men/32.jpg"}];
