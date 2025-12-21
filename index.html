@@ -1,6 +1,5 @@
 // =================================================================
-// تنظیمات: لینک مستقیم ویدیو (mp4) را اینجا بگذارید
-// این ویدیو باید صدا داشته باشد تا به عنوان موزیک پس‌زمینه هم عمل کند
+// تنظیمات: لینک ویدیو (در صورت سیاه بودن ویدیو، نورهای رنگی ما باز هم دیده می‌شوند)
 const VIDEO_URL = "https://assets.mixkit.co/videos/preview/mixkit-digital-animation-of-blue-columns-987-large.mp4";
 // =================================================================
 
@@ -20,144 +19,160 @@ const html = `
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Zeno Core</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
         body {
             margin: 0; padding: 0; height: 100vh; overflow: hidden;
-            background: #000; color: white; font-family: 'Orbitron', sans-serif;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: #0f0f13; /* رنگ پایه تیره */
+            color: white; font-family: 'Montserrat', sans-serif;
+            display: flex; align-items: center; justify-content: center;
         }
 
-        /* ویدیو پس‌زمینه */
+        /* ویدیو در پس‌زمینه (کم‌رنگ) */
         #bg-video {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            object-fit: cover; z-index: -1; opacity: 0.4; filter: contrast(1.2) brightness(0.8);
+            object-fit: cover; z-index: -2; opacity: 0.3; mix-blend-mode: screen;
         }
 
-        /* کانتینر اصلی */
-        .main-container {
-            position: relative; z-index: 10; width: 100%; height: 100%;
+        /* --- افکت‌های نوری پس‌زمینه (صورتی و آبی متحرک) --- */
+        .glow-orb {
+            position: fixed; border-radius: 50%; filter: blur(80px); z-index: -1;
+            opacity: 0.6; animation: moveOrb 10s infinite alternate ease-in-out;
+        }
+        .orb-1 {
+            width: 300px; height: 300px; background: #ff00cc; /* صورتی */
+            top: -50px; left: -50px;
+        }
+        .orb-2 {
+            width: 350px; height: 350px; background: #00ffff; /* آبی */
+            bottom: -50px; right: -50px; animation-delay: -5s;
+        }
+
+        /* --- کارت شیشه‌ای اصلی --- */
+        .glass-card {
+            width: 90%; max-width: 400px; min-height: 500px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
             display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 30px; position: relative; overflow: hidden;
+            transition: all 0.5s ease;
         }
 
-        /* --- 1. بخش لوگو (CSS Logo) --- */
-        .logo-wrap {
-            position: absolute; display: flex; flex-direction: column; align-items: center;
-            animation: fadeOutLogo 1s forwards 3.5s; /* بعد از 3.5 ثانیه محو میشود */
+        /* --- 1. بخش لوگو --- */
+        .logo-area {
+            display: flex; flex-direction: column; align-items: center;
+            margin-bottom: 40px;
+            transition: all 0.5s;
         }
-        .logo-circle {
-            width: 100px; height: 100px; border-radius: 50%;
-            border: 2px solid rgba(0, 255, 255, 0.3);
-            border-top: 2px solid #00ffff;
-            animation: spin 2s linear infinite;
-            display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 0 20px rgba(0,255,255,0.2);
-            margin-bottom: 20px;
+        .z-logo {
+            font-size: 60px; font-weight: 800; color: transparent;
+            background: linear-gradient(135deg, #fff, #00ffff);
+            -webkit-background-clip: text; 
+            filter: drop-shadow(0 0 15px rgba(0,255,255,0.5));
+            animation: pulseLogo 3s infinite;
         }
-        .logo-text { font-size: 40px; font-weight: 900; color: #fff; text-shadow: 0 0 10px #0ff; }
-        .logo-sub { font-size: 14px; letter-spacing: 5px; color: rgba(255,255,255,0.6); margin-top: 10px; }
+        .logo-sub {
+            font-size: 12px; letter-spacing: 4px; color: rgba(255,255,255,0.7); margin-top: 5px;
+        }
 
-        /* --- 2. دکمه استارت --- */
-        .start-wrap {
-            display: none; opacity: 0; animation: fadeIn 1s forwards;
-            flex-direction: column; align-items: center;
+        /* --- 2. دکمه استارت (استایل کپسولی نئونی) --- */
+        .start-btn {
+            position: relative;
+            background: linear-gradient(90deg, rgba(255,0,204,0.1), rgba(0,255,255,0.1));
+            border: 2px solid rgba(255,255,255,0.2);
+            padding: 15px 60px; border-radius: 50px;
+            font-size: 20px; font-weight: 700; color: white;
+            cursor: pointer; overflow: hidden; transition: 0.3s;
+            box-shadow: 0 0 20px rgba(255, 0, 204, 0.2);
         }
-        .btn-start {
-            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2); color: #fff;
-            padding: 20px 50px; font-size: 24px; font-family: 'Orbitron'; font-weight: bold;
-            border-radius: 50px; cursor: pointer; letter-spacing: 2px;
-            box-shadow: 0 0 30px rgba(0,0,0,0.5); transition: 0.3s;
+        /* حاشیه گرادینت */
+        .start-btn::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 50px; padding: 2px; 
+            background: linear-gradient(90deg, #ff00cc, #00ffff); 
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor; mask-composite: exclude;
         }
-        .btn-start:active { transform: scale(0.95); background: rgba(0,255,255,0.2); }
+        .start-btn:active { transform: scale(0.95); box-shadow: 0 0 30px rgba(0,255,255,0.4); }
 
-        /* --- 3. لودینگ و بررسی --- */
-        .check-wrap {
-            display: none; flex-direction: column; align-items: center; justify-content: center; width: 80%;
+        /* --- 3. لودینگ دایره‌ای --- */
+        .loading-ring {
+            display: none; width: 60px; height: 60px; border-radius: 50%;
+            border: 4px solid transparent; border-top-color: #ff00cc; border-bottom-color: #00ffff;
+            animation: spin 1.5s linear infinite; margin-bottom: 20px;
         }
-        .progress-bar {
-            width: 100%; height: 4px; background: rgba(255,255,255,0.1);
-            border-radius: 2px; margin-top: 15px; overflow: hidden;
-        }
-        .progress-fill {
-            height: 100%; background: #00ffff; width: 0%;
-            box-shadow: 0 0 10px #00ffff; transition: width 0.3s;
-        }
-        .check-text { font-size: 14px; color: #a8c0ff; text-align: center; height: 20px; }
+        .loading-text { display: none; font-size: 14px; color: rgba(255,255,255,0.8); }
 
-        /* --- 4. انتخاب زبان --- */
-        .lang-wrap {
-            display: none; width: 90%; max-width: 380px;
-            background: rgba(20, 20, 30, 0.6); backdrop-filter: blur(25px);
-            border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 24px;
-            padding: 25px 15px; box-shadow: 0 20px 40px rgba(0,0,0,0.6);
-            animation: slideUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+        /* --- 4. گرید زبان‌ها --- */
+        .lang-grid {
+            display: none; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%;
+            animation: fadeInUp 0.5s forwards;
         }
-        .lang-header { text-align: center; margin-bottom: 20px; font-size: 16px; color: rgba(255,255,255,0.8); letter-spacing: 1px; }
-        .lang-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
         .lang-item {
-            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05);
-            border-radius: 12px; padding: 12px 5px; text-align: center; cursor: pointer;
-            transition: all 0.2s;
+            background: rgba(255, 255, 255, 0.08); border-radius: 15px;
+            padding: 10px; text-align: center; cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.1); transition: 0.2s;
         }
-        .lang-item:active { transform: scale(0.95); background: rgba(0, 255, 255, 0.15); border-color: #0ff; }
-        .flag { font-size: 24px; display: block; margin-bottom: 5px; }
-        .lang-name { font-size: 11px; color: rgba(255,255,255,0.6); }
+        .lang-item:hover { background: rgba(255, 255, 255, 0.15); border-color: rgba(255,255,255,0.3); }
+        .lang-item:active { transform: scale(0.92); }
+        .flag { font-size: 22px; display: block; margin-bottom: 4px; }
+        .l-name { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.9); }
 
-        /* --- انیمیشن ها --- */
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        @keyframes fadeOutLogo { to { opacity: 0; transform: scale(1.2); visibility: hidden; } }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes slideUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+        /* انیمیشن‌ها */
+        @keyframes moveOrb { 0% { transform: translate(0, 0); } 100% { transform: translate(30px, 30px); } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes pulseLogo { 0%, 100% { opacity: 1; text-shadow: 0 0 20px rgba(0,255,255,0.6); } 50% { opacity: 0.8; text-shadow: 0 0 10px rgba(0,255,255,0.3); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .fade-out { opacity: 0; visibility: hidden; transition: 0.5s; height: 0; margin: 0; }
 
     </style>
 </head>
 <body>
 
-    <!-- ویدیو (اول Muted برای اتوپلی، بعد با دکمه Unmute میشه) -->
+    <!-- ویدیو پس‌زمینه -->
     <video id="bg-video" playsinline autoplay muted loop>
         <source src="${VIDEO_URL}" type="video/mp4">
     </video>
 
-    <div class="main-container">
+    <!-- نورهای رنگی متحرک (صورتی و آبی) -->
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+
+    <!-- کارت شیشه‌ای اصلی -->
+    <div class="glass-card">
         
-        <!-- 1. لوگوی اولیه -->
-        <div id="view-logo" class="logo-wrap">
-            <div class="logo-circle"><span style="font-size:40px;">Z</span></div>
-            <div class="logo-text">ZENO</div>
-            <div class="logo-sub">CORE SYSTEM</div>
+        <!-- لوگو -->
+        <div id="logo-section" class="logo-area">
+            <div class="z-logo">Z</div>
+            <div class="logo-sub">ZENO SYSTEM</div>
         </div>
 
-        <!-- 2. دکمه شروع -->
-        <div id="view-start" class="start-wrap">
-            <h2 style="margin-bottom:30px; text-shadow:0 0 15px rgba(0,255,255,0.5);">INITIALIZED</h2>
-            <button class="btn-start" onclick="userStart()">START</button>
+        <!-- دکمه شروع -->
+        <div id="start-section" style="text-align:center;">
+            <button class="start-btn" onclick="startApp()">START</button>
         </div>
 
-        <!-- 3. انیمیشن بررسی -->
-        <div id="view-check" class="check-wrap">
-            <div id="check-msg" class="check-text">Connecting...</div>
-            <div class="progress-bar"><div id="p-fill" class="progress-fill"></div></div>
-        </div>
+        <!-- لودینگ -->
+        <div id="loading-circle" class="loading-ring"></div>
+        <div id="loading-txt" class="loading-text">Verifying...</div>
 
-        <!-- 4. انتخاب زبان -->
-        <div id="view-lang" class="lang-wrap">
-            <div class="lang-header">SELECT LANGUAGE</div>
-            <div class="lang-grid">
-                <div class="lang-item" onclick="pick('en')"><span class="flag">🇺🇸</span><span class="lang-name">English</span></div>
-                <div class="lang-item" onclick="pick('fa')"><span class="flag">🇮🇷</span><span class="lang-name">Farsi</span></div>
-                <div class="lang-item" onclick="pick('ru')"><span class="flag">🇷🇺</span><span class="lang-name">Russian</span></div>
-                <div class="lang-item" onclick="pick('de')"><span class="flag">🇩🇪</span><span class="lang-name">German</span></div>
-                <div class="lang-item" onclick="pick('fr')"><span class="flag">🇫🇷</span><span class="lang-name">French</span></div>
-                <div class="lang-item" onclick="pick('es')"><span class="flag">🇪🇸</span><span class="lang-name">Spanish</span></div>
-                <div class="lang-item" onclick="pick('cn')"><span class="flag">🇨🇳</span><span class="lang-name">Chinese</span></div>
-                <div class="lang-item" onclick="pick('ar')"><span class="flag">🇸🇦</span><span class="lang-name">Arabic</span></div>
-                <div class="lang-item" onclick="pick('tr')"><span class="flag">🇹🇷</span><span class="lang-name">Turkish</span></div>
-                <div class="lang-item" onclick="pick('in')"><span class="flag">🇮🇳</span><span class="lang-name">Hindi</span></div>
-                <div class="lang-item" onclick="pick('pt')"><span class="flag">🇵🇹</span><span class="lang-name">Português</span></div>
-                <div class="lang-item" onclick="pick('jp')"><span class="flag">🇯🇵</span><span class="lang-name">Japanese</span></div>
-            </div>
+        <!-- انتخاب زبان -->
+        <div id="lang-section" class="lang-grid">
+            <div class="lang-item" onclick="selectLang('English')"><span class="flag">🇺🇸</span><span class="l-name">EN</span></div>
+            <div class="lang-item" onclick="selectLang('Persian')"><span class="flag">🇮🇷</span><span class="l-name">FA</span></div>
+            <div class="lang-item" onclick="selectLang('Russian')"><span class="flag">🇷🇺</span><span class="l-name">RU</span></div>
+            <div class="lang-item" onclick="selectLang('German')"><span class="flag">🇩🇪</span><span class="l-name">DE</span></div>
+            <div class="lang-item" onclick="selectLang('French')"><span class="flag">🇫🇷</span><span class="l-name">FR</span></div>
+            <div class="lang-item" onclick="selectLang('Spanish')"><span class="flag">🇪🇸</span><span class="l-name">ES</span></div>
+            <div class="lang-item" onclick="selectLang('Turkish')"><span class="flag">🇹🇷</span><span class="l-name">TR</span></div>
+            <div class="lang-item" onclick="selectLang('Arabic')"><span class="flag">🇸🇦</span><span class="l-name">AR</span></div>
+            <div class="lang-item" onclick="selectLang('Chinese')"><span class="flag">🇨🇳</span><span class="l-name">CN</span></div>
         </div>
 
     </div>
@@ -166,72 +181,60 @@ const html = `
         const tg = window.Telegram.WebApp;
         tg.expand();
 
-        // مدیریت المان‌ها
-        const vLogo = document.getElementById('view-logo');
-        const vStart = document.getElementById('view-start');
-        const vCheck = document.getElementById('view-check');
-        const vLang = document.getElementById('view-lang');
         const vid = document.getElementById('bg-video');
-        const msg = document.getElementById('check-msg');
-        const fill = document.getElementById('p-fill');
+        const startSec = document.getElementById('start-section');
+        const logoSec = document.getElementById('logo-section');
+        const loadRing = document.getElementById('loading-circle');
+        const loadTxt = document.getElementById('loading-txt');
+        const langGrid = document.getElementById('lang-section');
 
-        // مرحله 1: تایمر برای رفتن از لوگو به استارت
-        setTimeout(() => {
-            vLogo.style.display = 'none';
-            vStart.style.display = 'flex';
-        }, 3800); // کمی کمتر از انیمیشن CSS
-
-        // مرحله 2: کاربر استارت میزند
-        function userStart() {
-            // فعال کردن صدا
+        function startApp() {
+            // 1. پخش صدا
             vid.muted = false;
-            vid.volume = 1.0;
-            vid.play();
-            tg.HapticFeedback.impactOccurred('heavy');
+            vid.play().catch(e => console.log("Audio permission needed"));
+            tg.HapticFeedback.impactOccurred('medium');
 
-            // تغییر ویو
-            vStart.style.display = 'none';
-            vCheck.style.display = 'flex';
+            // 2. مخفی کردن دکمه استارت و کوچک کردن لوگو
+            startSec.classList.add('fade-out');
+            logoSec.style.transform = "scale(0.7) translateY(-20px)";
+            logoSec.style.marginBottom = "10px";
 
-            // شروع شبیه‌سازی بررسی
-            runChecks();
+            // 3. نمایش لودینگ
+            setTimeout(() => {
+                startSec.style.display = 'none';
+                loadRing.style.display = 'block';
+                loadTxt.style.display = 'block';
+                
+                simulateCheck();
+            }, 400);
         }
 
-        // مرحله 3: شبیه‌سازی بررسی عضویت
-        function runChecks() {
-            let p = 0;
-            const steps = [
-                { t: "Connecting to Secure Node...", p: 20 },
-                { t: "Verifying User ID...", p: 50 },
-                { t: "Checking Channel Membership...", p: 80 },
-                { t: "Access Granted.", p: 100 }
-            ];
-            
+        function simulateCheck() {
+            let steps = ["Connecting...", "Verifying ID...", "Secure Access..."];
             let i = 0;
-            const interval = setInterval(() => {
-                if(i >= steps.length) {
+            
+            let interval = setInterval(() => {
+                if (i >= steps.length) {
                     clearInterval(interval);
-                    setTimeout(showLangs, 500);
+                    showLanguages();
                     return;
                 }
-                msg.innerText = steps[i].t;
-                fill.style.width = steps[i].p + "%";
+                loadTxt.innerText = steps[i];
                 tg.HapticFeedback.selectionChanged();
                 i++;
-            }, 1200); // سرعت پر شدن
+            }, 1200);
         }
 
-        // مرحله 4: نمایش زبان‌ها
-        function showLangs() {
-            vCheck.style.display = 'none';
-            vLang.style.display = 'block';
+        function showLanguages() {
+            loadRing.style.display = 'none';
+            loadTxt.style.display = 'none';
+            langGrid.style.display = 'grid';
             tg.HapticFeedback.notificationOccurred('success');
         }
 
-        function pick(lang) {
+        function selectLang(lang) {
             tg.HapticFeedback.impactOccurred('light');
-            tg.showAlert("Language set to: " + lang.toUpperCase());
-            // اینجا بعدا منطق بعدی اضافه می‌شود
+            tg.showAlert("Language Selected: " + lang);
         }
 
     </script>
