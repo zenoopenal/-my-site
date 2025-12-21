@@ -104,14 +104,15 @@ body{background:linear-gradient(135deg,#f5f7fa 0%,#c3cfe2 100%);color:var(--text
     <div class="input-group"><label id="lbl-lname">Last Name</label><input type="text" id="lname" class="custom-input"></div>
     <div class="input-group"><label id="lbl-wallet">Wallet Address</label><input type="text" id="wallet-addr" class="custom-input" placeholder="0x..."></div>
     
-    <!-- Channel Check Section (REAL API) -->
+    <!-- Channel Check Section (FIXED LINK) -->
     <div class="channel-check-box">
         <div style="font-size:0.8rem;font-weight:700;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center">
             <span id="lbl-channel">Official Channel</span>
             <i id="channel-status-icon" class="fa-solid fa-circle-question" style="color:gray"></i>
         </div>
         <div class="check-btn-row">
-            <button class="btn-join" onclick="window.open('https://t.me/ZenoChannel','_blank')">Join</button>
+            <!-- This link was changed to your channel -->
+            <button class="btn-join" onclick="window.open('https://t.me/ZENO_Core','_blank')">Join</button>
             <button class="btn-verify" onclick="checkMembership()">Check</button>
         </div>
     </div>
@@ -281,11 +282,7 @@ async function syncProfile(){
     const fname = document.getElementById('fname').value;
     if(!fname){alert('Name required');return;}
     
-    // Optional: Block if not member (uncomment if strictly enforced)
-    // if(!isMember){ alert('Join channel first!'); return; }
-
     if(!tg.initData) {
-        // Fallback for non-telegram (dev mode)
         showScreen('main-menu');
         return;
     }
