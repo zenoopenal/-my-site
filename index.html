@@ -1,421 +1,240 @@
+// =================================================================
+// تنظیمات: لینک مستقیم ویدیو (mp4) را اینجا بگذارید
+// این ویدیو باید صدا داشته باشد تا به عنوان موزیک پس‌زمینه هم عمل کند
+const VIDEO_URL = "https://assets.mixkit.co/videos/preview/mixkit-digital-animation-of-blue-columns-987-large.mp4";
+// =================================================================
+
+export default {
+  async fetch(request) {
+    return new Response(html, {
+      headers: { "content-type": "text/html;charset=UTF-8" },
+    });
+  },
+};
+
+const html = `
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ZENO CORE</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Zeno Core</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg-color: #ffffff;
-            --text-primary: #000000;
-            --text-secondary: #888888;
-            --success: #000000; /* Minimalist success is black */
-        }
-
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body {
-            margin: 0;
-            background: var(--bg-color);
-            font-family: 'Inter', 'Vazirmatn', sans-serif;
-            height: 100vh;
-            overflow: hidden;
-            color: var(--text-primary);
-            -webkit-tap-highlight-color: transparent;
-            display: flex;
-            justify-content: center;
+            margin: 0; padding: 0; height: 100vh; overflow: hidden;
+            background: #000; color: white; font-family: 'Orbitron', sans-serif;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
         }
 
-        /* --- 1. CANVAS INTRO (REPLACES VIDEO) --- */
-        #intro-layer {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: #000;
-            z-index: 9999;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            transition: opacity 0.8s ease;
+        /* ویدیو پس‌زمینه */
+        #bg-video {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: cover; z-index: -1; opacity: 0.4; filter: contrast(1.2) brightness(0.8);
         }
 
-        canvas {
-            position: absolute;
-            top: 0; left: 0;
-            z-index: 1;
+        /* کانتینر اصلی */
+        .main-container {
+            position: relative; z-index: 10; width: 100%; height: 100%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
         }
 
-        .overlay-content {
-            z-index: 10;
-            position: absolute;
-            bottom: 15%;
-            text-align: center;
-            width: 100%;
-            pointer-events: none; /* Let clicks pass to button */
+        /* --- 1. بخش لوگو (CSS Logo) --- */
+        .logo-wrap {
+            position: absolute; display: flex; flex-direction: column; align-items: center;
+            animation: fadeOutLogo 1s forwards 3.5s; /* بعد از 3.5 ثانیه محو میشود */
         }
-
-        #start-btn {
-            pointer-events: auto;
-            background: #fff;
-            color: #000;
-            border: none;
-            padding: 18px 60px;
-            font-size: 18px;
-            font-weight: 900;
-            letter-spacing: 2px;
-            border-radius: 4px; /* Sharp minimal corners */
-            cursor: pointer;
-            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
-            transition: transform 0.2s, box-shadow 0.3s;
-            text-transform: uppercase;
-        }
-        #start-btn:active { transform: scale(0.95); background: #ccc; }
-
-        /* --- 2. MAIN APP --- */
-        #app-layer {
-            width: 100%; height: 100%;
-            max-width: 450px;
-            display: none;
-            flex-direction: column;
-            background: #fff;
-            position: relative;
-        }
-
-        .app-header {
-            padding: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid #000;
-        }
-        .header-logo { font-weight: 900; font-size: 24px; letter-spacing: -1px; }
-
-        .content-area {
-            flex: 1;
-            padding: 24px;
-            display: flex;
-            flex-direction: column;
-            overflow-y: auto;
-        }
-
-        .view-section {
-            display: none;
-            flex-direction: column;
-            height: 100%;
-            animation: fadeIn 0.4s ease;
-        }
-        .view-section.active { display: flex; }
-
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-        h2 { font-size: 28px; font-weight: 900; margin: 0 0 10px 0; letter-spacing: -1px; text-transform: uppercase;}
-        p.desc { font-size: 14px; color: var(--text-secondary); margin: 0 0 30px 0; line-height: 1.5; font-weight: 500;}
-
-        /* LANGUAGE GRID */
-        .lang-list {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            padding-bottom: 40px;
-        }
-        .lang-btn {
-            background: #fff;
-            border: 2px solid #eee;
-            border-radius: 8px;
-            padding: 12px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            cursor: pointer;
-            transition: all 0.1s;
-        }
-        .lang-btn:active { background: #000; color: #fff; border-color: #000; }
-        .lang-btn span { font-size: 14px; font-weight: 700; }
-
-        /* ACTIONS */
-        .primary-btn {
-            background: #000;
-            color: #fff;
-            width: 100%;
-            padding: 18px;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 700;
-            margin-top: auto;
-            cursor: pointer;
-            text-transform: uppercase;
-        }
-        .primary-btn:disabled { background: #ccc; cursor: not-allowed; }
-
-        /* DASHBOARD */
-        .stat-card {
-            background: #000;
-            color: #fff;
-            border-radius: 12px;
-            padding: 30px;
-            text-align: center;
+        .logo-circle {
+            width: 100px; height: 100px; border-radius: 50%;
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-top: 2px solid #00ffff;
+            animation: spin 2s linear infinite;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 20px rgba(0,255,255,0.2);
             margin-bottom: 20px;
         }
-        .balance-num { font-size: 48px; font-weight: 900; margin: 10px 0; }
-        .label { font-size: 12px; text-transform: uppercase; color: #888; letter-spacing: 2px; }
+        .logo-text { font-size: 40px; font-weight: 900; color: #fff; text-shadow: 0 0 10px #0ff; }
+        .logo-sub { font-size: 14px; letter-spacing: 5px; color: rgba(255,255,255,0.6); margin-top: 10px; }
 
-        .mining-status {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 20px;
-            border: 2px solid #000;
-            border-radius: 12px;
+        /* --- 2. دکمه استارت --- */
+        .start-wrap {
+            display: none; opacity: 0; animation: fadeIn 1s forwards;
+            flex-direction: column; align-items: center;
         }
-        .blink { animation: blinker 1.5s linear infinite; color: #000; font-weight: 900;}
-        @keyframes blinker { 50% { opacity: 0; } }
+        .btn-start {
+            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2); color: #fff;
+            padding: 20px 50px; font-size: 24px; font-family: 'Orbitron'; font-weight: bold;
+            border-radius: 50px; cursor: pointer; letter-spacing: 2px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5); transition: 0.3s;
+        }
+        .btn-start:active { transform: scale(0.95); background: rgba(0,255,255,0.2); }
+
+        /* --- 3. لودینگ و بررسی --- */
+        .check-wrap {
+            display: none; flex-direction: column; align-items: center; justify-content: center; width: 80%;
+        }
+        .progress-bar {
+            width: 100%; height: 4px; background: rgba(255,255,255,0.1);
+            border-radius: 2px; margin-top: 15px; overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%; background: #00ffff; width: 0%;
+            box-shadow: 0 0 10px #00ffff; transition: width 0.3s;
+        }
+        .check-text { font-size: 14px; color: #a8c0ff; text-align: center; height: 20px; }
+
+        /* --- 4. انتخاب زبان --- */
+        .lang-wrap {
+            display: none; width: 90%; max-width: 380px;
+            background: rgba(20, 20, 30, 0.6); backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 24px;
+            padding: 25px 15px; box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            animation: slideUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .lang-header { text-align: center; margin-bottom: 20px; font-size: 16px; color: rgba(255,255,255,0.8); letter-spacing: 1px; }
+        .lang-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .lang-item {
+            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px; padding: 12px 5px; text-align: center; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .lang-item:active { transform: scale(0.95); background: rgba(0, 255, 255, 0.15); border-color: #0ff; }
+        .flag { font-size: 24px; display: block; margin-bottom: 5px; }
+        .lang-name { font-size: 11px; color: rgba(255,255,255,0.6); }
+
+        /* --- انیمیشن ها --- */
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes fadeOutLogo { to { opacity: 0; transform: scale(1.2); visibility: hidden; } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
 
     </style>
 </head>
 <body>
 
-    <!-- 1. INTRO (GENERATED ANIMATION - NO VIDEO FILE NEEDED) -->
-    <div id="intro-layer">
-        <canvas id="matrixCanvas"></canvas>
-        <div class="overlay-content">
-            <button id="start-btn">START</button>
+    <!-- ویدیو (اول Muted برای اتوپلی، بعد با دکمه Unmute میشه) -->
+    <video id="bg-video" playsinline autoplay muted loop>
+        <source src="${VIDEO_URL}" type="video/mp4">
+    </video>
+
+    <div class="main-container">
+        
+        <!-- 1. لوگوی اولیه -->
+        <div id="view-logo" class="logo-wrap">
+            <div class="logo-circle"><span style="font-size:40px;">Z</span></div>
+            <div class="logo-text">ZENO</div>
+            <div class="logo-sub">CORE SYSTEM</div>
         </div>
+
+        <!-- 2. دکمه شروع -->
+        <div id="view-start" class="start-wrap">
+            <h2 style="margin-bottom:30px; text-shadow:0 0 15px rgba(0,255,255,0.5);">INITIALIZED</h2>
+            <button class="btn-start" onclick="userStart()">START</button>
+        </div>
+
+        <!-- 3. انیمیشن بررسی -->
+        <div id="view-check" class="check-wrap">
+            <div id="check-msg" class="check-text">Connecting...</div>
+            <div class="progress-bar"><div id="p-fill" class="progress-fill"></div></div>
+        </div>
+
+        <!-- 4. انتخاب زبان -->
+        <div id="view-lang" class="lang-wrap">
+            <div class="lang-header">SELECT LANGUAGE</div>
+            <div class="lang-grid">
+                <div class="lang-item" onclick="pick('en')"><span class="flag">🇺🇸</span><span class="lang-name">English</span></div>
+                <div class="lang-item" onclick="pick('fa')"><span class="flag">🇮🇷</span><span class="lang-name">Farsi</span></div>
+                <div class="lang-item" onclick="pick('ru')"><span class="flag">🇷🇺</span><span class="lang-name">Russian</span></div>
+                <div class="lang-item" onclick="pick('de')"><span class="flag">🇩🇪</span><span class="lang-name">German</span></div>
+                <div class="lang-item" onclick="pick('fr')"><span class="flag">🇫🇷</span><span class="lang-name">French</span></div>
+                <div class="lang-item" onclick="pick('es')"><span class="flag">🇪🇸</span><span class="lang-name">Spanish</span></div>
+                <div class="lang-item" onclick="pick('cn')"><span class="flag">🇨🇳</span><span class="lang-name">Chinese</span></div>
+                <div class="lang-item" onclick="pick('ar')"><span class="flag">🇸🇦</span><span class="lang-name">Arabic</span></div>
+                <div class="lang-item" onclick="pick('tr')"><span class="flag">🇹🇷</span><span class="lang-name">Turkish</span></div>
+                <div class="lang-item" onclick="pick('in')"><span class="flag">🇮🇳</span><span class="lang-name">Hindi</span></div>
+                <div class="lang-item" onclick="pick('pt')"><span class="flag">🇵🇹</span><span class="lang-name">Português</span></div>
+                <div class="lang-item" onclick="pick('jp')"><span class="flag">🇯🇵</span><span class="lang-name">Japanese</span></div>
+            </div>
+        </div>
+
     </div>
-
-    <!-- 2. APP UI -->
-    <div id="app-layer">
-        <div class="app-header">
-            <div class="header-logo">ZENO CORE.</div>
-            <div style="font-size:12px; font-weight:700;">V 2.0</div>
-        </div>
-
-        <div class="content-area">
-            
-            <!-- STEP 1: LANG -->
-            <div id="view-lang" class="view-section active">
-                <h2>Language</h2>
-                <p class="desc">Select your interface language to proceed.</p>
-                <div class="lang-list" id="lang-container"></div>
-            </div>
-
-            <!-- STEP 2: VERIFY -->
-            <div id="view-verify" class="view-section">
-                <h2 id="txt-verify-head">Verification</h2>
-                <p class="desc" id="txt-verify-sub">Channel membership required.</p>
-
-                <div style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center;">
-                    <div style="font-size:60px; margin-bottom:20px;">🔒</div>
-                    <p style="text-align:center; font-size:13px; color:#000; font-weight:600; max-width:280px; line-height: 1.6;" id="txt-verify-body">
-                        You must join the channel to start mining.
-                    </p>
-                </div>
-
-                <button class="primary-btn" id="btn-verify" onclick="handleVerify()">Join Channel</button>
-            </div>
-
-            <!-- STEP 3: DASH -->
-            <div id="view-dash" class="view-section">
-                <div class="stat-card">
-                    <div class="label" id="txt-bal-lbl">TOTAL BALANCE</div>
-                    <div class="balance-num">0.00 <span style="font-size:20px; color:#666;">ZN</span></div>
-                </div>
-
-                <div class="mining-status">
-                    <div style="font-weight:700;">MINING STATUS</div>
-                    <div class="blink">● ACTIVE</div>
-                </div>
-
-                <div style="margin-top:20px; font-size:12px; color:#888; text-align:center;">
-                    Hashrate: 140 TH/s
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- AUDIO FOR CLICKS -->
-    <audio id="audio-click" src="https://assets.mixkit.co/sfx/preview/mixkit-modern-technology-select-3124.mp3"></audio>
 
     <script>
         const tg = window.Telegram.WebApp;
         tg.expand();
 
-        // --- 1. MATRIX RAIN ANIMATION (THE FIX FOR VIDEO) ---
-        const canvas = document.getElementById('matrixCanvas');
-        const ctx = canvas.getContext('2d');
+        // مدیریت المان‌ها
+        const vLogo = document.getElementById('view-logo');
+        const vStart = document.getElementById('view-start');
+        const vCheck = document.getElementById('view-check');
+        const vLang = document.getElementById('view-lang');
+        const vid = document.getElementById('bg-video');
+        const msg = document.getElementById('check-msg');
+        const fill = document.getElementById('p-fill');
 
-        let width = canvas.width = window.innerWidth;
-        let height = canvas.height = window.innerHeight;
+        // مرحله 1: تایمر برای رفتن از لوگو به استارت
+        setTimeout(() => {
+            vLogo.style.display = 'none';
+            vStart.style.display = 'flex';
+        }, 3800); // کمی کمتر از انیمیشن CSS
 
-        const cols = Math.floor(width / 20) + 1;
-        const ypos = Array(cols).fill(0);
+        // مرحله 2: کاربر استارت میزند
+        function userStart() {
+            // فعال کردن صدا
+            vid.muted = false;
+            vid.volume = 1.0;
+            vid.play();
+            tg.HapticFeedback.impactOccurred('heavy');
 
-        // Symbols: Mix of Matrix, Money, and Crypto
-        const symbols = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890$€£₿ZENO"; 
+            // تغییر ویو
+            vStart.style.display = 'none';
+            vCheck.style.display = 'flex';
 
-        function matrix() {
-            // Draw a semi-transparent black rectangle on top of previous frame
-            // This creates the "fade trail" effect
-            ctx.fillStyle = '#00000015'; 
-            ctx.fillRect(0, 0, width, height);
-
-            ctx.fillStyle = '#ffffff'; // White text for minimalist look
-            ctx.font = '14pt monospace';
-
-            ypos.forEach((y, index) => {
-                const text = symbols.charAt(Math.floor(Math.random() * symbols.length));
-                const x = index * 20;
-                ctx.fillText(text, x, y);
-
-                // Randomly reset column to top
-                if (y > 100 + Math.random() * 10000) ypos[index] = 0;
-                else ypos[index] = y + 20;
-            });
+            // شروع شبیه‌سازی بررسی
+            runChecks();
         }
 
-        const animationInterval = setInterval(matrix, 50);
-
-        // Handle Window Resize
-        window.addEventListener('resize', () => {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-        });
-
-
-        // --- 2. INTRO LOGIC ---
-        const startBtn = document.getElementById('start-btn');
-        const introLayer = document.getElementById('intro-layer');
-        const appLayer = document.getElementById('app-layer');
-        const audioClick = document.getElementById('audio-click');
-
-        startBtn.addEventListener('click', () => {
-            playClick();
-            // Stop animation to save battery
-            clearInterval(animationInterval);
+        // مرحله 3: شبیه‌سازی بررسی عضویت
+        function runChecks() {
+            let p = 0;
+            const steps = [
+                { t: "Connecting to Secure Node...", p: 20 },
+                { t: "Verifying User ID...", p: 50 },
+                { t: "Checking Channel Membership...", p: 80 },
+                { t: "Access Granted.", p: 100 }
+            ];
             
-            introLayer.style.opacity = 0;
-            setTimeout(() => {
-                introLayer.style.display = 'none';
-                appLayer.style.display = 'flex';
-            }, 600);
-        });
-
-        function playClick() {
-            audioClick.currentTime = 0;
-            audioClick.play().catch(()=>{});
-            if(tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+            let i = 0;
+            const interval = setInterval(() => {
+                if(i >= steps.length) {
+                    clearInterval(interval);
+                    setTimeout(showLangs, 500);
+                    return;
+                }
+                msg.innerText = steps[i].t;
+                fill.style.width = steps[i].p + "%";
+                tg.HapticFeedback.selectionChanged();
+                i++;
+            }, 1200); // سرعت پر شدن
         }
 
-        // --- 3. LANGUAGES ---
-        const translations = {
-            en: { head: "Verification", sub: "Channel membership required", body: "You must join the channel to start mining.", btn1: "Join Channel", btn2: "Verify Membership", bal: "TOTAL BALANCE" },
-            fa: { head: "تایید عضویت", sub: "عضویت در کانال الزامی است", body: "برای شروع استخراج باید در کانال عضو شوید.", btn1: "عضویت در کانال", btn2: "بررسی عضویت", bal: "موجودی کل" },
-            ru: { head: "Проверка", sub: "Требуется подписка", body: "Вступите в канал для начала.", btn1: "Вступить", btn2: "Проверить", bal: "БАЛАНС" },
-            ar: { head: "التحقق", sub: "عضوية القناة مطلوبة", body: "يجب عليك الانضمام للقناة للبدء.", btn1: "انضم للقناة", btn2: "تحقق من العضوية", bal: "الرصيد الكلي" },
-            zh: { head: "验证", sub: "需要频道会员", body: "您必须加入频道才能开始挖矿。", btn1: "加入频道", btn2: "验证会员", bal: "总余额" },
-            fr: { head: "Vérification", sub: "Adhésion requise", body: "Rejoignez le canal pour commencer.", btn1: "Rejoindre", btn2: "Vérifier", bal: "SOLDE TOTAL" },
-            es: { head: "Verificación", sub: "Membresía requerida", body: "Únete al canal para minar.", btn1: "Unirse", btn2: "Verificar", bal: "SALDO TOTAL" },
-            pt: { head: "Verificação", sub: "Adesão necessária", body: "Entre no canal para minerar.", btn1: "Entrar", btn2: "Verificar", bal: "SALDO TOTAL" },
-            de: { head: "Verifizierung", sub: "Kanalbeitritt nötig", body: "Treten Sie dem Kanal bei.", btn1: "Beitreten", btn2: "Überprüfen", bal: "GESAMTGUTHABEN" },
-            tr: { head: "Doğrulama", sub: "Kanal üyeliği gerekli", body: "Madencilik için kanala katılın.", btn1: "Katıl", btn2: "Kontrol Et", bal: "TOPLAM BAKİYE" },
-            hi: { head: "सत्यापन", sub: "चैनल सदस्यता आवश्यक", body: "खनन शुरू करने के लिए चैनल से जुड़ें।", btn1: "शामिल हों", btn2: "सत्यापित करें", bal: "कुल शेष" },
-            uk: { head: "Перевірка", sub: "Потрібна підписка", body: "Приєднайтесь до каналу.", btn1: "Приєднатися", btn2: "Перевірити", bal: "ЗАГАЛЬНИЙ БАЛАНС" }
-        };
-
-        const languages = [
-            { code: 'en', flag: '🇬🇧', name: 'English' },
-            { code: 'fa', flag: '🇮🇷', name: 'فارسی' },
-            { code: 'ru', flag: '🇷🇺', name: 'Русский' },
-            { code: 'ar', flag: '🇸🇦', name: 'العربية' },
-            { code: 'zh', flag: '🇨🇳', name: '简体中文' },
-            { code: 'fr', flag: '🇫🇷', name: 'Français' },
-            { code: 'es', flag: '🇪🇸', name: 'Español' },
-            { code: 'pt', flag: '🇵🇹', name: 'Português' },
-            { code: 'de', flag: '🇩🇪', name: 'Deutsch' },
-            { code: 'tr', flag: '🇹🇷', name: 'Türkçe' },
-            { code: 'hi', flag: '🇮🇳', name: 'हिन्दी' },
-            { code: 'uk', flag: '🇺🇦', name: 'Українська' }
-        ];
-
-        let currentLang = 'en';
-
-        // Render Languages
-        const langContainer = document.getElementById('lang-container');
-        languages.forEach(l => {
-            const div = document.createElement('div');
-            div.className = 'lang-btn';
-            div.innerHTML = `<span>${l.flag}</span><span>${l.name}</span>`;
-            div.onclick = () => selectLang(l.code);
-            langContainer.appendChild(div);
-        });
-
-        function selectLang(code) {
-            playClick();
-            currentLang = code;
-            const t = translations[code];
-            
-            if(t) {
-                document.getElementById('txt-verify-head').innerText = t.head;
-                document.getElementById('txt-verify-sub').innerText = t.sub;
-                document.getElementById('txt-verify-body').innerText = t.body;
-                document.getElementById('btn-verify').innerText = t.btn1;
-                document.getElementById('txt-bal-lbl').innerText = t.bal;
-            }
-
-            if(code === 'fa' || code === 'ar') {
-                document.body.style.direction = 'rtl';
-                document.body.style.fontFamily = "'Vazirmatn', sans-serif";
-            } else {
-                document.body.style.direction = 'ltr';
-                document.body.style.fontFamily = "'Inter', sans-serif";
-            }
-
-            document.getElementById('view-lang').classList.remove('active');
-            setTimeout(() => document.getElementById('view-verify').classList.add('active'), 100);
+        // مرحله 4: نمایش زبان‌ها
+        function showLangs() {
+            vCheck.style.display = 'none';
+            vLang.style.display = 'block';
+            tg.HapticFeedback.notificationOccurred('success');
         }
 
-        // --- 4. VERIFY LOGIC (IMPROVED SIMULATION) ---
-        // Note: For 100% REAL verification, you MUST use a Backend Bot API (getChatMember).
-        // HTML/JS alone cannot securely check Telegram channels.
-        
-        let hasClickedJoin = false;
-
-        function handleVerify() {
-            playClick();
-            const btn = document.getElementById('btn-verify');
-            const t = translations[currentLang];
-
-            if (!hasClickedJoin) {
-                // Step 1: Force user to open the link
-                tg.openTelegramLink('https://t.me/ZENO_Core');
-                hasClickedJoin = true;
-                
-                // Change button to "Check"
-                btn.innerText = t.btn2;
-                btn.style.background = "#333";
-                
-                // Inform user (optional visual cue, or just wait for them to click again)
-            } else {
-                // Step 2: User clicked "Check" (after clicking join)
-                btn.innerText = "⏳ ...";
-                btn.disabled = true;
-
-                // Simulate API call delay
-                setTimeout(() => {
-                    // Here is where you would call your backend API if you had one.
-                    // For now, we simulate success after the delay.
-                    
-                    btn.style.background = "#000"; // Success color
-                    btn.innerText = "✓ OK";
-                    
-                    setTimeout(() => {
-                        document.getElementById('view-verify').classList.remove('active');
-                        document.getElementById('view-dash').classList.add('active');
-                    }, 800);
-                }, 2000); // 2 seconds delay to feel "real"
-            }
+        function pick(lang) {
+            tg.HapticFeedback.impactOccurred('light');
+            tg.showAlert("Language set to: " + lang.toUpperCase());
+            // اینجا بعدا منطق بعدی اضافه می‌شود
         }
+
     </script>
 </body>
 </html>
+`;
