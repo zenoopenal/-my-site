@@ -1,243 +1,360 @@
-// =================================================================
-// تنظیمات: لینک ویدیو (در صورت سیاه بودن ویدیو، نورهای رنگی ما باز هم دیده می‌شوند)
-const VIDEO_URL = "https://assets.mixkit.co/videos/preview/mixkit-digital-animation-of-blue-columns-987-large.mp4";
-// =================================================================
-
-export default {
-  async fetch(request) {
-    return new Response(html, {
-      headers: { "content-type": "text/html;charset=UTF-8" },
-    });
-  },
-};
-
-const html = `
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Zeno Core</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Zeno Core App</title>
+    <!-- اسکریپت تلگرام -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+    
     <style>
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        
+        /* ریست کردن استایل‌های پایه */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none; /* جلوگیری از انتخاب متن مثل اپلیکیشن */
+            -webkit-tap-highlight-color: transparent;
+        }
+
         body {
-            margin: 0; padding: 0; height: 100vh; overflow: hidden;
-            background: #0f0f13; /* رنگ پایه تیره */
-            color: white; font-family: 'Montserrat', sans-serif;
-            display: flex; align-items: center; justify-content: center;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #1a1a2e 100%); /* پس زمینه تیره فضایی */
+            background-image: url('https://cdn.pixabay.com/photo/2017/08/30/01/05/milky-way-2695569_960_720.jpg'); /* یک تصویر پس زمینه فضایی برای زیبایی */
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 15px;
         }
 
-        /* ویدیو در پس‌زمینه (کم‌رنگ) */
-        #bg-video {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            object-fit: cover; z-index: -2; opacity: 0.3; mix-blend-mode: screen;
-        }
-
-        /* --- افکت‌های نوری پس‌زمینه (صورتی و آبی متحرک) --- */
-        .glow-orb {
-            position: fixed; border-radius: 50%; filter: blur(80px); z-index: -1;
-            opacity: 0.6; animation: moveOrb 10s infinite alternate ease-in-out;
-        }
-        .orb-1 {
-            width: 300px; height: 300px; background: #ff00cc; /* صورتی */
-            top: -50px; left: -50px;
-        }
-        .orb-2 {
-            width: 350px; height: 350px; background: #00ffff; /* آبی */
-            bottom: -50px; right: -50px; animation-delay: -5s;
-        }
-
-        /* --- کارت شیشه‌ای اصلی --- */
-        .glass-card {
-            width: 90%; max-width: 400px; min-height: 500px;
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 30px;
+        /* کانتینر اصلی شیشه‌ای */
+        .glass-panel {
+            background: rgba(20, 20, 30, 0.65); /* تیره و شیشه‌ای */
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 20px;
             box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            padding: 30px; position: relative; overflow: hidden;
-            transition: all 0.5s ease;
+            height: fit-content;
         }
 
-        /* --- 1. بخش لوگو --- */
-        .logo-area {
-            display: flex; flex-direction: column; align-items: center;
-            margin-bottom: 40px;
-            transition: all 0.5s;
+        /* هدر */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
         }
-        .z-logo {
-            font-size: 60px; font-weight: 800; color: transparent;
-            background: linear-gradient(135deg, #fff, #00ffff);
-            -webkit-background-clip: text; 
-            filter: drop-shadow(0 0 15px rgba(0,255,255,0.5));
-            animation: pulseLogo 3s infinite;
-        }
-        .logo-sub {
-            font-size: 12px; letter-spacing: 4px; color: rgba(255,255,255,0.7); margin-top: 5px;
-        }
+        .app-name { font-size: 18px; font-weight: bold; background: linear-gradient(90deg, #b084ff, #deacff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .lang-btn { font-size: 20px; cursor: pointer; }
 
-        /* --- 2. دکمه استارت (استایل کپسولی نئونی) --- */
-        .start-btn {
-            position: relative;
-            background: linear-gradient(90deg, rgba(255,0,204,0.1), rgba(0,255,255,0.1));
-            border: 2px solid rgba(255,255,255,0.2);
-            padding: 15px 60px; border-radius: 50px;
-            font-size: 20px; font-weight: 700; color: white;
-            cursor: pointer; overflow: hidden; transition: 0.3s;
-            box-shadow: 0 0 20px rgba(255, 0, 204, 0.2);
+        /* نوار زبان‌ها */
+        .lang-scroller {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding-bottom: 5px;
+            scrollbar-width: none; /* فایرفاکس */
         }
-        /* حاشیه گرادینت */
-        .start-btn::before {
-            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-            border-radius: 50px; padding: 2px; 
-            background: linear-gradient(90deg, #ff00cc, #00ffff); 
-            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor; mask-composite: exclude;
-        }
-        .start-btn:active { transform: scale(0.95); box-shadow: 0 0 30px rgba(0,255,255,0.4); }
-
-        /* --- 3. لودینگ دایره‌ای --- */
-        .loading-ring {
-            display: none; width: 60px; height: 60px; border-radius: 50%;
-            border: 4px solid transparent; border-top-color: #ff00cc; border-bottom-color: #00ffff;
-            animation: spin 1.5s linear infinite; margin-bottom: 20px;
-        }
-        .loading-text { display: none; font-size: 14px; color: rgba(255,255,255,0.8); }
-
-        /* --- 4. گرید زبان‌ها --- */
-        .lang-grid {
-            display: none; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%;
-            animation: fadeInUp 0.5s forwards;
-        }
-        .lang-item {
-            background: rgba(255, 255, 255, 0.08); border-radius: 15px;
-            padding: 10px; text-align: center; cursor: pointer;
-            border: 1px solid rgba(255,255,255,0.1); transition: 0.2s;
-        }
-        .lang-item:hover { background: rgba(255, 255, 255, 0.15); border-color: rgba(255,255,255,0.3); }
-        .lang-item:active { transform: scale(0.92); }
-        .flag { font-size: 22px; display: block; margin-bottom: 4px; }
-        .l-name { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.9); }
-
-        /* انیمیشن‌ها */
-        @keyframes moveOrb { 0% { transform: translate(0, 0); } 100% { transform: translate(30px, 30px); } }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        @keyframes pulseLogo { 0%, 100% { opacity: 1; text-shadow: 0 0 20px rgba(0,255,255,0.6); } 50% { opacity: 0.8; text-shadow: 0 0 10px rgba(0,255,255,0.3); } }
-        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .lang-scroller::-webkit-scrollbar { display: none; /* کروم */ }
         
-        .fade-out { opacity: 0; visibility: hidden; transition: 0.5s; height: 0; margin: 0; }
+        .lang-pill {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .lang-pill.active { background: rgba(168, 85, 247, 0.5); border-color: #a855f7; }
+
+        /* گرید اصلی */
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* کارت‌های داخلی */
+        .card {
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 18px;
+            padding: 15px;
+            border: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* کارت تمام عرض */
+        .full-width { grid-column: span 2; align-items: flex-start; text-align: left; }
+
+        .card h3 { font-size: 13px; color: #aaa; margin-bottom: 8px; width: 100%; }
+        
+        /* اینپوت‌ها */
+        .input-glass {
+            width: 100%;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 10px;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 12px;
+            outline: none;
+        }
+
+        /* اعداد بزرگ */
+        .big-number { font-size: 22px; font-weight: 800; color: #fff; margin: 5px 0; }
+        .unit { font-size: 12px; color: #a855f7; }
+
+        /* دکمه ماینینگ */
+        .mine-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 5px;
+            box-shadow: 0 4px 15px rgba(118, 75, 162, 0.4);
+            transition: transform 0.1s;
+        }
+        .mine-btn:active { transform: scale(0.97); }
+        .mine-btn.disabled { opacity: 0.7; cursor: not-allowed; animation: pulse 2s infinite; }
+
+        @keyframes pulse { 0% { opacity: 0.7; } 50% { opacity: 1; } 100% { opacity: 0.7; } }
+
+        /* لینک‌های سوشال */
+        .social-row {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            text-decoration: none;
+            color: white;
+            transition: 0.2s;
+        }
+        .social-icon:hover { background: rgba(255,255,255,0.2); }
+
+        /* بخش کپی لینک */
+        .copy-box {
+            display: flex;
+            align-items: center;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 8px;
+            width: 100%;
+            margin-top: 5px;
+        }
+        .copy-text {
+            flex-grow: 1;
+            font-size: 10px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #ccc;
+        }
+        .copy-btn {
+            background: #a855f7;
+            border: none;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 10px;
+            color: white;
+            cursor: pointer;
+            margin-left: 5px;
+        }
 
     </style>
 </head>
 <body>
 
-    <!-- ویدیو پس‌زمینه -->
-    <video id="bg-video" playsinline autoplay muted loop>
-        <source src="${VIDEO_URL}" type="video/mp4">
-    </video>
-
-    <!-- نورهای رنگی متحرک (صورتی و آبی) -->
-    <div class="glow-orb orb-1"></div>
-    <div class="glow-orb orb-2"></div>
-
-    <!-- کارت شیشه‌ای اصلی -->
-    <div class="glass-card">
-        
-        <!-- لوگو -->
-        <div id="logo-section" class="logo-area">
-            <div class="z-logo">Z</div>
-            <div class="logo-sub">ZENO SYSTEM</div>
+    <div class="glass-panel">
+        <!-- سربرگ -->
+        <div class="header">
+            <div class="app-name">⚡ Zeno Core</div>
+            <div id="user-display" style="font-size: 12px; color: #ddd;">Loading...</div>
         </div>
-
-        <!-- دکمه شروع -->
-        <div id="start-section" style="text-align:center;">
-            <button class="start-btn" onclick="startApp()">START</button>
-        </div>
-
-        <!-- لودینگ -->
-        <div id="loading-circle" class="loading-ring"></div>
-        <div id="loading-txt" class="loading-text">Verifying...</div>
 
         <!-- انتخاب زبان -->
-        <div id="lang-section" class="lang-grid">
-            <div class="lang-item" onclick="selectLang('English')"><span class="flag">🇺🇸</span><span class="l-name">EN</span></div>
-            <div class="lang-item" onclick="selectLang('Persian')"><span class="flag">🇮🇷</span><span class="l-name">FA</span></div>
-            <div class="lang-item" onclick="selectLang('Russian')"><span class="flag">🇷🇺</span><span class="l-name">RU</span></div>
-            <div class="lang-item" onclick="selectLang('German')"><span class="flag">🇩🇪</span><span class="l-name">DE</span></div>
-            <div class="lang-item" onclick="selectLang('French')"><span class="flag">🇫🇷</span><span class="l-name">FR</span></div>
-            <div class="lang-item" onclick="selectLang('Spanish')"><span class="flag">🇪🇸</span><span class="l-name">ES</span></div>
-            <div class="lang-item" onclick="selectLang('Turkish')"><span class="flag">🇹🇷</span><span class="l-name">TR</span></div>
-            <div class="lang-item" onclick="selectLang('Arabic')"><span class="flag">🇸🇦</span><span class="l-name">AR</span></div>
-            <div class="lang-item" onclick="selectLang('Chinese')"><span class="flag">🇨🇳</span><span class="l-name">CN</span></div>
+        <div class="lang-scroller">
+            <div class="lang-pill active">🇺🇸 EN</div>
+            <div class="lang-pill">🇮🇷 FA</div>
+            <div class="lang-pill">🇷🇺 RU</div>
+            <div class="lang-pill">🇨🇳 CN</div>
+            <div class="lang-pill">🇩🇪 DE</div>
+            <div class="lang-pill">🇹🇷 TR</div>
         </div>
 
+        <div class="grid-container">
+            
+            <!-- باکس ولت -->
+            <div class="card full-width">
+                <h3>💼 Wallet (USDT-TRC20)</h3>
+                <input type="text" class="input-glass" placeholder="Paste your address here..." id="wallet-input">
+            </div>
+
+            <!-- موجودی -->
+            <div class="card">
+                <h3>💰 Balance</h3>
+                <div class="big-number" id="balance-display">0.00</div>
+                <div class="unit">ZENO TOKEN</div>
+            </div>
+
+            <!-- ماینینگ -->
+            <div class="card">
+                <h3>⛏️ Mining</h3>
+                <button class="mine-btn" id="mine-btn" onclick="toggleMining()">Start</button>
+                <div style="font-size: 10px; margin-top: 5px; color: #888;" id="mine-status">Inactive</div>
+            </div>
+
+            <!-- رفراال -->
+            <div class="card full-width">
+                <h3>👥 Referral System</h3>
+                <div class="copy-box">
+                    <span class="copy-text" id="ref-link">https://t.me/ZenoBot?start=...</span>
+                    <button class="copy-btn" onclick="copyReferral()">Copy</button>
+                </div>
+                <div style="display: flex; width: 100%; justify-content: space-between; font-size: 11px; margin-top: 8px; color: #ccc;">
+                    <span>Total: 0</span>
+                    <span>Earned: 0 USDT</span>
+                </div>
+            </div>
+
+            <!-- سوشال مدیا -->
+            <div class="card full-width" style="background: transparent; border: none; padding: 0;">
+                <div class="social-row">
+                    <a href="#" class="social-icon" style="color: #0088cc;">✈️</a> <!-- Telegram -->
+                    <a href="#" class="social-icon" style="color: #1DA1F2;">🐦</a> <!-- Twitter -->
+                    <a href="#" class="social-icon" style="color: #FF0000;">▶️</a> <!-- YouTube -->
+                    <a href="#" class="social-icon" style="color: #E1306C;">📸</a> <!-- Instagram -->
+                </div>
+            </div>
+
+        </div>
     </div>
 
     <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand();
+        // 1. تنظیمات اولیه و متغیرها
+        let tg = window.Telegram?.WebApp; // استفاده ایمن با علامت سوال
+        let user = { first_name: "Guest", id: "0000" };
+        let balance = 0.00;
+        let mining = false;
+        let miningInterval;
 
-        const vid = document.getElementById('bg-video');
-        const startSec = document.getElementById('start-section');
-        const logoSec = document.getElementById('logo-section');
-        const loadRing = document.getElementById('loading-circle');
-        const loadTxt = document.getElementById('loading-txt');
-        const langGrid = document.getElementById('lang-section');
-
-        function startApp() {
-            // 1. پخش صدا
-            vid.muted = false;
-            vid.play().catch(e => console.log("Audio permission needed"));
-            tg.HapticFeedback.impactOccurred('medium');
-
-            // 2. مخفی کردن دکمه استارت و کوچک کردن لوگو
-            startSec.classList.add('fade-out');
-            logoSec.style.transform = "scale(0.7) translateY(-20px)";
-            logoSec.style.marginBottom = "10px";
-
-            // 3. نمایش لودینگ
-            setTimeout(() => {
-                startSec.style.display = 'none';
-                loadRing.style.display = 'block';
-                loadTxt.style.display = 'block';
+        // 2. تلاش برای خواندن دیتای تلگرام (با هندل کردن ارور)
+        try {
+            if (tg) {
+                tg.expand(); // تمام صفحه کردن
+                // رنگ هدر موبایل را مشکی می‌کنیم
+                tg.setHeaderColor('#1a1a2e'); 
                 
-                simulateCheck();
-            }, 400);
-        }
-
-        function simulateCheck() {
-            let steps = ["Connecting...", "Verifying ID...", "Secure Access..."];
-            let i = 0;
-            
-            let interval = setInterval(() => {
-                if (i >= steps.length) {
-                    clearInterval(interval);
-                    showLanguages();
-                    return;
+                if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                    user = tg.initDataUnsafe.user;
                 }
-                loadTxt.innerText = steps[i];
-                tg.HapticFeedback.selectionChanged();
-                i++;
-            }, 1200);
+            }
+        } catch (e) {
+            console.log("Telegram API not available (running in browser?)", e);
         }
 
-        function showLanguages() {
-            loadRing.style.display = 'none';
-            loadTxt.style.display = 'none';
-            langGrid.style.display = 'grid';
-            tg.HapticFeedback.notificationOccurred('success');
+        // 3. نمایش نام کاربر
+        document.getElementById('user-display').innerText = "Hi, " + user.first_name;
+        document.getElementById('ref-link').innerText = `https://t.me/ZenoBot?start=${user.id}`;
+
+        // 4. لود کردن دیتای ذخیره شده (LocalStorage)
+        const savedBalance = localStorage.getItem('zeno_balance');
+        const savedMining = localStorage.getItem('zeno_mining');
+        
+        if (savedBalance) {
+            balance = parseFloat(savedBalance);
+            updateBalanceUI();
         }
 
-        function selectLang(lang) {
-            tg.HapticFeedback.impactOccurred('light');
-            tg.showAlert("Language Selected: " + lang);
+        if (savedMining === 'true') {
+            startMiningLoop();
         }
+
+        // 5. توابع عملکردی
+        function updateBalanceUI() {
+            document.getElementById('balance-display').innerText = balance.toFixed(4);
+        }
+
+        function toggleMining() {
+            if (mining) return; // اگر قبلاً فعال است کاری نکن
+            startMiningLoop();
+            
+            // ویبره زدن گوشی (فقط در تلگرام کار می‌کند)
+            if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        }
+
+        function startMiningLoop() {
+            mining = true;
+            localStorage.setItem('zeno_mining', 'true');
+            
+            const btn = document.getElementById('mine-btn');
+            const status = document.getElementById('mine-status');
+            
+            btn.innerText = "Mining...";
+            btn.classList.add('disabled');
+            status.innerText = "Speed: 10 ZN/h";
+            status.style.color = "#4ade80"; // سبز
+
+            // شروع شمارش (هر 1 ثانیه کمی اضافه شود)
+            miningInterval = setInterval(() => {
+                balance += 0.0005; // مقدار افزایشی
+                updateBalanceUI();
+                localStorage.setItem('zeno_balance', balance);
+            }, 1000);
+        }
+
+        function copyReferral() {
+            const link = document.getElementById('ref-link').innerText;
+            navigator.clipboard.writeText(link).then(() => {
+                if(tg && tg.showPopup) {
+                    tg.showPopup({message: 'Link Copied!'});
+                } else {
+                    alert('Link Copied!');
+                }
+            });
+        }
+        
+        // ذخیره آدرس ولت
+        const walletInput = document.getElementById('wallet-input');
+        walletInput.value = localStorage.getItem('zeno_wallet') || '';
+        walletInput.addEventListener('input', (e) => {
+            localStorage.setItem('zeno_wallet', e.target.value);
+        });
 
     </script>
 </body>
 </html>
-`;
